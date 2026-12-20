@@ -4,15 +4,17 @@ set -e
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 cd "$DIR"
 
-# Determine Version: from argument, git tag, or fallback to 1.3.0
+# Determine Version: from argument, git tag, or VERSION file
 if [ -n "$1" ]; then
     VERSION="$1"
 else
     GIT_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
     if [[ "$GIT_TAG" =~ ^v[0-9] ]]; then
         VERSION="${GIT_TAG#v}"
+    elif [ -f "$DIR/VERSION" ]; then
+        VERSION="$(tr -d '[:space:]' < "$DIR/VERSION")"
     else
-        VERSION="2.9.6"
+        VERSION="1.0.0"
     fi
 fi
 
@@ -126,8 +128,13 @@ cat << EOF > "$CONTENTS_DIR/Info.plist"
 </plist>
 EOF
 
-echo "🔏 Signing bundle with adhoc signature & sealed Info.plist..."
-codesign --force --deep --sign - "$APP_DIR"
+if [ -n "${APPLE_SIGN_IDENTITY:-}" ]; then
+    echo "Signing bundle with Developer ID ($APPLE_SIGN_IDENTITY) & hardened runtime..."
+    codesign --force --deep --options runtime --timestamp --sign "$APPLE_SIGN_IDENTITY" "$APP_DIR"
+else
+    echo "Signing bundle with adhoc signature & sealed Info.plist..."
+    codesign --force --deep --sign - "$APP_DIR"
+fi
 
 echo "✅ App bundle created successfully at: $APP_DIR"
 
@@ -156,6 +163,14 @@ chmod -R u+rwX,go+rX "$TMP_DMG"
 rm -f "$DIR/$DMG_NAME"
 hdiutil create -volname "AirPods Posture" -srcfolder "$TMP_DMG" -ov -format UDZO "$DIR/$DMG_NAME" > /dev/null
 rm -rf "$TMP_DMG"
+
+# Optional Apple Notarization when NOTARY_PROFILE + APPLE_SIGN_IDENTITY are configured
+if [ -n "${APPLE_SIGN_IDENTITY:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then
+    echo "Submitting $DMG_NAME for Apple notarization (profile: $NOTARY_PROFILE)..."
+    xcrun notarytool submit "$DIR/$DMG_NAME" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$DIR/$DMG_NAME"
+    echo "Notarized and stapled $DMG_NAME."
+fi
 
 # 3. Generate SHA256 Checksums
 echo "📝 Generating SHA256SUMS.txt..."
