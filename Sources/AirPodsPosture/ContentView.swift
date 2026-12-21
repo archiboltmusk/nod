@@ -160,7 +160,7 @@ public struct ContentView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .frame(minWidth: 1000, minHeight: 680)
+        .frame(minWidth: 1080, minHeight: 700)
         .sheet(isPresented: $fitSentinel.isFitGuidePresented) {
             AirPodsFitVerificationGuideView()
         }

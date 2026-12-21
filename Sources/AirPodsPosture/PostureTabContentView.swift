@@ -17,76 +17,85 @@ public struct PostureTabContentView: View {
     }
 
     public var body: some View {
+        let isLive = motion.isConnected || motion.isSimulated
+        let freshness = neckFreshnessPercent
+        let verdictInfo = neckVerdict(for: freshness)
+
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                // 1. Bevel / Livity Hero Card (everything essential above the fold)
-                heroPostureCard
+            VStack(alignment: .leading, spacing: 18) {
+                // ROW 1 — Widescreen Mac Bento Hero: 3-Ring Triad (left) + Freshness & Live Angle Compass (right)
+                HStack(alignment: .top, spacing: 18) {
+                    heroPostureCard
+                        .frame(maxWidth: .infinity)
 
-                // 2. Livity-Inspired Neck Freshness Gauge + 1-Word Verdict
-                let freshness = neckFreshnessPercent
-                let verdictInfo = neckVerdict(for: freshness)
-                NeckFreshnessCard(
-                    freshnessPercent: freshness,
-                    verdict: verdictInfo.word,
-                    hint: verdictInfo.hint,
-                    accent: verdictInfo.color,
-                    onResetAction: onStartReset
-                )
+                    VStack(spacing: 16) {
+                        NeckFreshnessCard(
+                            freshnessPercent: freshness,
+                            verdict: verdictInfo.word,
+                            hint: verdictInfo.hint,
+                            accent: verdictInfo.color,
+                            onResetAction: onStartReset
+                        )
 
-                // 3. Calm 3-Tile Metrics + 7-Day Alignment Sparkline
+                        LiveAngleCompass(
+                            deltaPitchDeg: motion.deltaPitch,
+                            deltaRollDeg: motion.deltaRoll,
+                            thresholdDeg: motion.pitchThreshold,
+                            isLive: isLive
+                        )
+                    }
+                    .frame(minWidth: 320, maxWidth: 400)
+                }
+
+                // ROW 2 — 4-Column Crisp Fitness & Biomechanics KPI Strip
                 HStack(spacing: 14) {
-                    metricCard(title: "Upright", value: "\(Int(motion.secondsGoodPosture / 60))", unit: "min", accent: CREDPalette.emeraldPlasma)
+                    metricCard(title: "Upright today", value: "\(Int(motion.secondsGoodPosture / 60))", unit: "min", accent: CREDPalette.emeraldPlasma)
                     metricCard(title: "Tracked", value: "\(Int(motion.secondsTracked / 60))", unit: "min", accent: CREDPalette.electricCyan)
                     metricCard(title: "Gentle nudges", value: "\(motion.slouchEventCount)", unit: "today", accent: CREDPalette.champagneGold)
+                    metricCard(title: "Neck load", value: isLive ? String(format: "%.0f", estimatedCervicalLoadLbs) : "—", unit: isLive ? "lbs" : "standby", accent: estimatedCervicalLoadLbs > 27 && isLive ? CREDPalette.moltenRuby : CREDPalette.emeraldPlasma)
                 }
 
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text("Daily upright goal")
-                            .font(.system(size: 14, weight: .semibold, design: .rounded))
-                            .foregroundColor(CREDPalette.platinumWhite)
-                        Spacer()
-                        Text("\(dailyStore.todayUprightMinutes) of \(dailyStore.dailyGoalMinutes) min")
-                            .font(.system(size: 13, weight: .medium, design: .rounded).monospacedDigit())
-                            .foregroundColor(CREDPalette.phantomGray)
-                    }
+                // ROW 3 — 2-Column Rich Graphical Analytics (24h Drift Chart + Weekly Goal & Avg Baseline)
+                HStack(alignment: .top, spacing: 18) {
+                    HourlyDriftChart(hourlyPoorSeconds: fatigueProfiler.hourlyPoorSeconds)
+                        .frame(maxWidth: .infinity)
 
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.08))
-                            Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [CREDPalette.emeraldPlasma, CREDPalette.electricCyan],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
-                                .frame(width: max(8, geo.size.width * min(1.0, max(0.0, dailyStore.goalProgress))))
-                        }
-                    }
-                    .frame(height: 8)
-
-                    WeeklyAlignmentRibbon(
-                        values: [0.32, 0.54, 0.48, 0.72, 0.65, 0.80, max(0.08, dailyStore.goalProgress)]
-                    )
-                    .padding(.top, 4)
-
-                    if let window = vulnerableHourLabel {
-                        HStack(spacing: 6) {
-                            Image(systemName: "clock")
-                                .font(.system(size: 11))
-                                .foregroundColor(CREDPalette.moltenRuby)
-                            Text("\(window) is your most drift-prone window today")
-                                .font(.system(size: 12, design: .rounded))
-                                .foregroundColor(CREDPalette.phantomGray)
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack {
+                            Text("Daily upright goal")
+                                .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                                .foregroundColor(CREDPalette.platinumWhite)
                             Spacer()
+                            Text("\(dailyStore.todayUprightMinutes) / \(dailyStore.dailyGoalMinutes) min")
+                                .font(.system(size: 12.5, weight: .medium, design: .rounded).monospacedDigit())
+                                .foregroundColor(CREDPalette.phantomGray)
                         }
-                        .padding(.top, 4)
+
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color.white.opacity(0.08))
+                                Capsule()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [CREDPalette.emeraldPlasma, CREDPalette.electricCyan],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        )
+                                    )
+                                    .frame(width: max(8, geo.size.width * min(1.0, max(0.0, dailyStore.goalProgress))))
+                            }
+                        }
+                        .frame(height: 8)
+
+                        WeeklyAlignmentRibbon(
+                            values: [0.32, 0.54, 0.48, 0.72, 0.65, 0.80, max(0.08, dailyStore.goalProgress)]
+                        )
+                        .padding(.top, 2)
                     }
+                    .padding(22)
+                    .frame(maxWidth: .infinity)
+                    .credCard(cornerRadius: 24, elevation: 8)
                 }
-                .padding(22)
-                .credCard(cornerRadius: 24, elevation: 8)
 
                 HStack(spacing: 18) {
                     Button("AirPods fit guide") {
@@ -107,8 +116,8 @@ public struct PostureTabContentView: View {
                 }
                 .padding(.horizontal, 4)
             }
-            .padding(28)
-            .frame(maxWidth: 880)
+            .padding(24)
+            .frame(maxWidth: 1180)
             .frame(maxWidth: .infinity)
         }
         .confirmationDialog("Reset today’s stats?", isPresented: $showsResetConfirmation) {
@@ -202,6 +211,12 @@ public struct PostureTabContentView: View {
         .padding(26)
         .frame(maxWidth: .infinity)
         .credCard(cornerRadius: 28, elevation: 14, glowColor: isLive ? tier.accentColor : .clear)
+    }
+
+    /// Approximate cervical load in lbs from forward head tilt (Hansraj curve: ~10–60 lbs).
+    private var estimatedCervicalLoadLbs: Double {
+        let deg = max(0, min(60, abs(motion.deltaPitch)))
+        return 10.0 + (deg / 60.0) * 50.0
     }
 
     private var neckFreshnessPercent: Int {

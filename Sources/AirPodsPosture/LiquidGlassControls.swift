@@ -474,6 +474,189 @@ public struct NeckFreshnessCard: View {
     }
 }
 
+/// Aviation-grade minimal head-tilt bubble compass (replaces uncanny 3D head bust).
+/// Plots live (roll, pitch) inside concentric Teal/Yellow/Coral target zones.
+public struct LiveAngleCompass: View {
+    public let deltaPitchDeg: Double
+    public let deltaRollDeg: Double
+    public let thresholdDeg: Double
+    public let isLive: Bool
+
+    public init(deltaPitchDeg: Double, deltaRollDeg: Double, thresholdDeg: Double = 18.0, isLive: Bool) {
+        self.deltaPitchDeg = deltaPitchDeg
+        self.deltaRollDeg = deltaRollDeg
+        self.thresholdDeg = max(8, thresholdDeg)
+        self.isLive = isLive
+    }
+
+    private var dotColor: Color {
+        guard isLive else { return CREDPalette.phantomGray }
+        let mag = hypot(abs(deltaPitchDeg), 0.65 * abs(deltaRollDeg))
+        if mag < thresholdDeg * 0.7 { return CREDPalette.emeraldPlasma }
+        if mag < thresholdDeg { return CREDPalette.champagneGold }
+        return CREDPalette.moltenRuby
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                HStack(spacing: 6) {
+                    Image(systemName: "scope")
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundColor(CREDPalette.electricCyan)
+                    Text("Live head balance")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite)
+                }
+                Spacer()
+                Text(isLive ? String(format: "P %+.0f°  R %+.0f°", deltaPitchDeg, deltaRollDeg) : "Standby")
+                    .font(.system(size: 11, weight: .medium, design: .monospaced).monospacedDigit())
+                    .foregroundColor(CREDPalette.phantomGray)
+            }
+
+            HStack(spacing: 16) {
+                GeometryReader { geo in
+                    let side = min(geo.size.width, geo.size.height)
+                    let cx = geo.size.width / 2
+                    let cy = geo.size.height / 2
+                    let maxR = side / 2 - 6
+                    let normX = max(-1, min(1, deltaRollDeg / (thresholdDeg * 1.6)))
+                    let normY = max(-1, min(1, deltaPitchDeg / (thresholdDeg * 1.6)))
+
+                    ZStack {
+                        // Outer soft zone ring
+                        Circle()
+                            .stroke(Color.white.opacity(0.08), lineWidth: 1)
+                            .frame(width: maxR * 2, height: maxR * 2)
+                        // Threshold zone ring
+                        Circle()
+                            .stroke(CREDPalette.emeraldPlasma.opacity(0.30), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                            .frame(width: maxR * 1.15, height: maxR * 1.15)
+                        // Crosshairs
+                        Rectangle().fill(Color.white.opacity(0.07)).frame(width: maxR * 2, height: 1)
+                        Rectangle().fill(Color.white.opacity(0.07)).frame(width: 1, height: maxR * 2)
+                        // Live indicator pearl
+                        Circle()
+                            .fill(dotColor)
+                            .frame(width: 11, height: 11)
+                            .shadow(color: dotColor.opacity(isLive ? 0.65 : 0.0), radius: 6)
+                            .position(
+                                x: cx + (isLive ? CGFloat(normX) * maxR * 0.85 : 0),
+                                y: cy + (isLive ? CGFloat(normY) * maxR * 0.85 : 0)
+                            )
+                            .animation(.spring(response: 0.25, dampingFraction: 0.82), value: normX)
+                            .animation(.spring(response: 0.25, dampingFraction: 0.82), value: normY)
+                    }
+                    .frame(width: geo.size.width, height: geo.size.height)
+                }
+                .frame(width: 96, height: 96)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(isLive ? (abs(deltaPitchDeg) < thresholdDeg * 0.7 ? "Centered in sweet spot" : "Drift detected from neutral") : "Connect AirPods to stream live pitch & roll.")
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite.opacity(0.88))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Inner dashed circle = \(Int(thresholdDeg.rounded()))° comfort zone")
+                        .font(.system(size: 10.5, design: .rounded))
+                        .foregroundColor(CREDPalette.phantomGray)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(18)
+        .credCard(cornerRadius: 20, elevation: 6)
+    }
+}
+
+/// Real 24-hour diurnal drift bar chart powered by HourlyFatigueProfiler.
+public struct HourlyDriftChart: View {
+    public let hourlyPoorSeconds: [Double] // 24 elements
+
+    public init(hourlyPoorSeconds: [Double]) {
+        self.hourlyPoorSeconds = hourlyPoorSeconds
+    }
+
+    private var peakIndex: Int? {
+        guard let p = hourlyPoorSeconds.enumerated().max(by: { $0.element < $1.element }), p.element >= 5 else {
+            return nil
+        }
+        return p.offset
+    }
+
+    private var maxSeconds: Double {
+        max(60.0, hourlyPoorSeconds.max() ?? 60.0)
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                HStack(spacing: 6) {
+                    Image(systemName: "chart.bar.fill")
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundColor(CREDPalette.moltenRuby)
+                    Text("24-hour drift pattern")
+                        .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite)
+                }
+                Spacer()
+                if let p = peakIndex {
+                    Text("Peak: \(formatHour(p))")
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.moltenRuby)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3)
+                        .background(CREDPalette.moltenRuby.opacity(0.14), in: Capsule())
+                } else {
+                    Text("Collecting today")
+                        .font(.system(size: 11, design: .rounded))
+                        .foregroundColor(CREDPalette.phantomGray)
+                }
+            }
+
+            HStack(alignment: .bottom, spacing: 4) {
+                ForEach(0..<24, id: \.self) { h in
+                    let val = h < hourlyPoorSeconds.count ? hourlyPoorSeconds[h] : 0
+                    let frac = min(1.0, max(0.06, val / maxSeconds))
+                    let isPeak = h == peakIndex
+                    Capsule()
+                        .fill(
+                            isPeak
+                                ? AnyShapeStyle(LinearGradient(colors: [CREDPalette.champagneGold, CREDPalette.moltenRuby], startPoint: .bottom, endPoint: .top))
+                                : AnyShapeStyle(val > 5 ? CREDPalette.electricCyan.opacity(0.55) : Color.white.opacity(0.07))
+                        )
+                        .frame(maxWidth: .infinity)
+                        .frame(height: max(5, CGFloat(frac) * 76))
+                        .help("\(formatHour(h)): \(Int(val))s drift")
+                }
+            }
+            .frame(height: 76, alignment: .bottom)
+
+            HStack {
+                Text("12 AM")
+                Spacer()
+                Text("6 AM")
+                Spacer()
+                Text("12 PM")
+                Spacer()
+                Text("6 PM")
+                Spacer()
+                Text("11 PM")
+            }
+            .font(.system(size: 9.5, weight: .medium, design: .rounded))
+            .foregroundColor(CREDPalette.phantomGray.opacity(0.8))
+        }
+        .padding(22)
+        .credCard(cornerRadius: 24, elevation: 8)
+    }
+
+    private func formatHour(_ h: Int) -> String {
+        let norm = h % 24
+        let suffix = norm < 12 ? "AM" : "PM"
+        let h12 = norm % 12 == 0 ? 12 : norm % 12
+        return "\(h12) \(suffix)"
+    }
+}
+
 /// Calm 7-day alignment sparkline bar ribbon (pure SwiftUI capsules, zero GPU overhead).
 public struct WeeklyAlignmentRibbon: View {
     public let values: [Double] // 0...1 per day (7 items)
