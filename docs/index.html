@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06070A" />
+  <title>Nod 4.0 — The Calmest AirPods Desk Companion for Mac</title>
+  <meta name="description" content="Unlock every hidden sensor inside your AirPods on macOS: calm posture coaching, 3-ring daily triad, head-gesture shortcuts, walk-away lock, hearing safety, and 2-minute desk resets. Zero cloud, zero accounts." />
+  <style>
+    :root {
+      --bg: #06070a;
+      --ink: #f5f7fb;
+      --ink-2: rgba(245, 247, 251, 0.68);
+      --ink-3: rgba(245, 247, 251, 0.44);
+      --teal: #26a69a;
+      --mint: #5cefc6;
+      --sky: #5cc7fa;
+      --yellow: #f6c453;
+      --coral: #ff8a65;
+      --glass: rgba(255, 255, 255, 0.055);
+      --rim: rgba(255, 255, 255, 0.14);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(620px circle at 18% 8%, rgba(38, 166, 154, 0.18), transparent 62%),
+        radial-gradient(560px circle at 84% 18%, rgba(92, 199, 250, 0.14), transparent 60%),
+        radial-gradient(540px circle at 52% 88%, rgba(255, 138, 101, 0.10), transparent 62%);
+    }
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Floating glass nav */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 10px 16px;
+      border-radius: 999px;
+      background: rgba(14, 17, 23, 0.65);
+      border: 1px solid var(--rim);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 40px rgba(0,0,0,0.48);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; letter-spacing: -0.02em; }
+    .brand img { width: 28px; height: 28px; border-radius: 8px; }
+    .ver { font-family: var(--mono); font-size: 0.68rem; padding: 3px 8px; border-radius: 999px; color: var(--mint); background: rgba(38,166,154,0.16); border: 1px solid rgba(38,166,154,0.34); }
+    .nav-links { display: flex; gap: 14px; align-items: center; font-size: 0.85rem; color: var(--ink-2); }
+    .nav-links a:hover { color: #fff; }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 68px 0 42px;
+    }
+    .hero-icon {
+      width: 108px;
+      height: 108px;
+      border-radius: 26px;
+      margin: 0 auto 24px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.65), 0 0 48px rgba(38,166,154,0.18);
+      display: block;
+    }
+    h1 {
+      margin: 0 auto;
+      max-width: 780px;
+      font-size: clamp(2.4rem, 5.4vw, 4.1rem);
+      line-height: 1.04;
+      letter-spacing: -0.045em;
+      font-weight: 700;
+      background: linear-gradient(180deg, #ffffff 18%, rgba(255,255,255,0.64) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lead {
+      margin: 18px auto 0;
+      max-width: 620px;
+      font-size: 1.08rem;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    .cta-row {
+      margin-top: 28px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: transform 0.25s var(--spring), box-shadow 0.25s var(--spring);
+    }
+    .btn.primary {
+      background: linear-gradient(180deg, #ffffff 0%, #dbe6f2 100%);
+      color: #050608;
+      box-shadow: inset 0 1px 0 #fff, 0 12px 32px rgba(38,166,154,0.28);
+    }
+    .btn.secondary {
+      background: var(--glass);
+      color: var(--ink);
+      border: 1px solid var(--rim);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .meta-strip {
+      margin-top: 18px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-3);
+      letter-spacing: 0.04em;
+    }
+
+    /* Bento Showcase */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 38px;
+    }
+    .card {
+      position: relative;
+      padding: 24px;
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.085), rgba(255,255,255,0.025));
+      border: 1px solid var(--rim);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 18px 46px rgba(0,0,0,0.45);
+    }
+    .card.span-2 { grid-column: span 2; }
+    .tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mint);
+      margin-bottom: 10px;
+    }
+    .tag.sky { color: var(--sky); }
+    .tag.coral { color: var(--coral); }
+    .tag.yellow { color: var(--yellow); }
+    .card h3 { margin: 0 0 8px; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .card p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--ink-2); }
+
+    /* Feedback section */
+    .feedback {
+      margin-top: 42px;
+      padding: 36px 28px;
+      border-radius: 28px;
+      text-align: center;
+      background: linear-gradient(155deg, rgba(38,166,154,0.12), rgba(92,199,250,0.06));
+      border: 1px solid rgba(92,239,198,0.24);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 22px 54px rgba(0,0,0,0.48);
+    }
+    .feedback h2 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -0.03em; }
+    .feedback p { margin: 0 auto 22px; max-width: 560px; color: var(--ink-2); font-size: 0.95rem; line-height: 1.55; }
+
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-3);
+    }
+
+    @media (max-width: 820px) {
+      .bento { grid-template-columns: 1fr; }
+      .card.span-2 { grid-column: span 1; }
+      .nav-links .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#">
+        <img src="app-icon.png" alt="Nod app icon" />
+        <span>Nod</span>
+        <span class="ver">v4.0.0</span>
+      </a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#features">Features</a>
+        <a class="hide-sm" href="#feedback">Feedback</a>
+        <a href="https://github.com/archiboltmusk/nod">GitHub</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <img class="hero-icon" src="app-icon.png" alt="Nod Liquid Glass Icon" />
+      <h1>Unlock every hidden sensor in your AirPods.</h1>
+      <p class="lead">
+        The calmest desk companion on macOS. Gentle posture coaching, Apple Fitness+ style 3-ring goals,
+        head-gesture shortcuts, walk-away auto-lock, hearing safety, and 2-minute resets — 100% on-device.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/archiboltmusk/nod/releases/latest">Download Nod 4.0 for Mac</a>
+        <a class="btn secondary" href="https://github.com/archiboltmusk/nod/issues/new?template=feature_request.md">Request a Feature</a>
+      </div>
+      <div class="meta-strip">macOS 14+ &bull; Universal 2 (arm64 + x86_64) &bull; Zero Accounts &bull; Zero Cloud &bull; Free &amp; Open Source</div>
+    </section>
+
+    <section class="bento" id="features">
+      <div class="card span-2">
+        <span class="tag">Calm Coaching &amp; Visuals</span>
+        <h3>Apple Fitness+ 3-Ring Triad &amp; Widescreen Mac Bento</h3>
+        <p>Track <strong>Aligned</strong> (Teal), <strong>Mobility</strong> (Sky), and <strong>Rhythm</strong> (Amber/Coral) at a glance with rolling numeric digits, a real persisted 7-day sparkline with dotted average baseline, and zero harsh red warning screens.</p>
+      </div>
+      <div class="card">
+        <span class="tag yellow">Daily Verdict</span>
+        <h3>Neck Freshness Gauge</h3>
+        <p>A 0–100% freshness meter with zone ticks (<code>45% / 70%</code>), 1-word verdict (<em>Aligned / Reset / Break</em>), and an inline <strong>Start 2-min reset</strong> trigger.</p>
+      </div>
+      <div class="card">
+        <span class="tag sky">Precision Telemetry</span>
+        <h3>Live Head Balance Compass</h3>
+        <p>Minimal aviation-style bubble radar plotting live pitch &amp; roll inside your comfort zone, plus estimated cervical load (lbs) and a 24-hour drift heatmap.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Zero-Friction Setup</span>
+        <h3>AirPods-Only + Optional 10s Camera Check</h3>
+        <p>Sit comfortably and tap <strong>Calibrate</strong> — no webcam required. Perfectionists can run a one-time 10-second on-device camera check that turns off immediately after.</p>
+      </div>
+      <div class="card">
+        <span class="tag coral">Daily Superpowers</span>
+        <h3>Beyond Posture Alone</h3>
+        <p><strong>Head gestures</strong> (nod/shake Mac control), <strong>Walk-away auto-lock</strong>, <strong>20-20-20 non-blocking eye resets</strong>, and live <strong>WHO hearing safety dB dose</strong>.</p>
+      </div>
+      <div class="card span-2">
+        <span class="tag sky">Control Center Menu Bar</span>
+        <h3>Glanceable Without Opening the App</h3>
+        <p>Teal / Yellow / Coral status icon, live angle recap, 3-tile quick actions (<strong>Calibrate &middot; Pause &middot; Snooze 15m</strong>), automatic pause on removal/in-case/calls, and second-monitor yaw-turn detection.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Root-Cause Fix</span>
+        <h3>2-Min Cervical Reset</h3>
+        <p>AirPods-guided stretches (ceiling gaze, chin tuck, lateral flexion, rotation) paired with rotating daily desk-ergonomics tips.</p>
+      </div>
+    </section>
+
+    <section class="feedback" id="feedback">
+      <h2>Help shape Nod 4.1+</h2>
+      <p>
+        We build Nod directly around real daily AirPods wear feedback. What feature do you wish Nod had?
+        Which false positive, battery quirk, or bug should we fix next?
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/archiboltmusk/nod/issues/new?template=feature_request.md">Suggest a Feature</a>
+        <a class="btn secondary" href="https://github.com/archiboltmusk/nod/issues/new?template=bug_report.md">Report a Bug</a>
+      </div>
+    </section>
+
+    <footer>
+      Nod v4.0.0 &bull; All motion data stays strictly on your Mac &bull; Built for AirPods 3, 4, Pro, Max &amp; Beats Fit Pro
+    </footer>
+  </div>
+</body>
+</html>
