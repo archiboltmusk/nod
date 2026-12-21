@@ -28,187 +28,206 @@ public struct MenuBarView: View {
     }
     
     public var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            // Header status
-            HStack {
-                Image(systemName: motion.postureState.systemImage)
-                    .foregroundColor(statusColor)
-                    .font(.title3)
-                
+        VStack(alignment: .leading, spacing: 12) {
+            // 1. Calm Hero Status Card (Apple Control Center glass)
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(statusColor.opacity(0.18))
+                        .frame(width: 36, height: 36)
+                    Image(systemName: motion.isConnected ? (motion.postureState == .slouching ? "figure.stand" : "checkmark") : "airpodsmax")
+                        .font(.system(size: 15, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundColor(statusColor)
+                }
+
                 VStack(alignment: .leading, spacing: 1) {
                     Text(headerTitle)
-                        .font(.headline)
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite)
                     Text(headerSubtitle)
-                        .font(.caption2)
-                        .foregroundColor(motion.isSnoozed ? .blue : .secondary)
+                        .font(.system(size: 11, design: .rounded).monospacedDigit())
+                        .foregroundColor(motion.isSnoozed ? CREDPalette.electricCyan : CREDPalette.phantomGray)
                 }
-                
+
                 Spacer()
-                
-                let tone: LiveSpineMenuBarGlyph.Tone = !motion.isConnected ? .disconnected : (motion.postureState == .slouching ? .alert : .calm)
-                let glyph = LiveSpineMenuBarGlyph.image(pitchDegrees: motion.deltaPitch, tone: tone, height: 20)
-                Image(nsImage: glyph)
-                
+
                 Text("\(motion.postureScore)%")
-                    .font(.system(.body, design: .rounded, weight: .bold))
-                    .foregroundColor(motion.postureScore > 80 ? .green : (motion.postureScore > 60 ? .orange : .red))
+                    .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
+                    .foregroundColor(statusColor)
+                    .contentTransition(.numericText())
             }
-            .padding(.bottom, 2)
-            
+            .padding(12)
+            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(CREDPalette.specularRimStroke, lineWidth: 0.6))
+
             // Context Notices (only shown when active)
             if LocomotionFilter.shared.state == .walkingOrMoving {
-                contextPill(icon: "figure.walk", text: "Walking Detected — Alerts Paused", color: .teal)
+                contextPill(icon: "figure.walk", text: "Walking — cues paused", color: CREDPalette.emeraldPlasma)
             } else if callSentinel.isInCall {
-                contextPill(icon: "phone.bubble.fill", text: callSentinel.statusMessage, color: .purple)
+                contextPill(icon: "phone.bubble.fill", text: callSentinel.statusMessage, color: CREDPalette.electricCyan)
             } else if audioMonitor.isMicrophoneInUse {
-                contextPill(icon: "mic.fill", text: "Meeting Active — Chimes Muted", color: .purple)
+                contextPill(icon: "mic.fill", text: "Call active — chimes muted", color: CREDPalette.electricCyan)
             } else if wearSentinel.isRestingOnNeck {
-                contextPill(icon: "pause.circle.fill", text: wearSentinel.statusMessage, color: .teal)
+                contextPill(icon: "pause.circle.fill", text: wearSentinel.statusMessage, color: CREDPalette.emeraldPlasma)
+            } else if abs(motion.deltaYaw) > 22 && motion.isConnected {
+                contextPill(icon: "arrow.left.and.right", text: "Second monitor / side glance", color: CREDPalette.champagneGold)
             }
-            
-            if let alert = motion.calibrationInterlockAlert {
-                contextPill(icon: "hand.raised.fill", text: alert, color: .yellow)
-            }
-            
+
             if inCase.isCountingDownToQuit {
                 HStack(spacing: 8) {
-                    Image(systemName: "timer").foregroundColor(.orange)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("AirPods in Case")
-                            .font(.system(size: 11, weight: .bold))
-                        Text("Auto-quitting in \(inCase.quitCountdownRemaining)s...")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
+                    Image(systemName: "timer").foregroundColor(CREDPalette.champagneGold)
+                    Text("AirPods in case · quitting in \(inCase.quitCountdownRemaining)s")
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
                     Spacer()
                     Button("Cancel") { inCase.cancelQuitCountdown() }
                         .buttonStyle(.bordered)
                         .controlSize(.mini)
                 }
-                .padding(6)
-                .background(Color.orange.opacity(0.12))
-                .cornerRadius(6)
+                .padding(8)
+                .background(CREDPalette.champagneGold.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
-            
-            Divider()
-            
-            // Profile Selector
-            Menu {
-                ForEach(PostureProfile.allCases) { profile in
-                    Button(action: { motion.activeProfile = profile }) {
-                        HStack {
-                            Text(profile.rawValue)
-                            if motion.activeProfile == profile {
-                                Image(systemName: "checkmark")
-                            }
+
+            // 2. Control Center 3-Tile Quick Actions (replaces 9 stacked gray buttons)
+            HStack(spacing: 8) {
+                quickTile(
+                    icon: "scope",
+                    label: "Calibrate",
+                    isActive: motion.isConnected,
+                    accent: CREDPalette.emeraldPlasma
+                ) {
+                    calibrator.triggerInstantDoubleNodCalibration()
+                }
+                .disabled(!motion.isConnected)
+
+                quickTile(
+                    icon: motion.isTracking ? "pause.fill" : "play.fill",
+                    label: motion.isTracking ? "Pause" : "Resume",
+                    isActive: motion.isTracking,
+                    accent: CREDPalette.electricCyan
+                ) {
+                    if motion.isTracking { motion.stopTracking() } else { motion.startTracking() }
+                }
+
+                quickTile(
+                    icon: "moon.zzz.fill",
+                    label: motion.isSnoozed ? "Unsnooze" : "Snooze 15m",
+                    isActive: motion.isSnoozed,
+                    accent: CREDPalette.champagneGold
+                ) {
+                    if motion.isSnoozed { motion.clearSnooze() } else { motion.snooze(minutes: 15) }
+                }
+            }
+
+            // 3. Clean Borderless Meta Row (Profile + Next Break)
+            HStack {
+                Menu {
+                    ForEach(PostureProfile.allCases) { profile in
+                        Button(action: { motion.activeProfile = profile }) {
+                            Label(profile.rawValue, systemImage: motion.activeProfile == profile ? "checkmark" : profile.icon)
                         }
                     }
-                }
-            } label: {
-                Label("Profile: \(motion.activeProfile.rawValue)", systemImage: motion.activeProfile.icon)
-            }
-            
-            // Quick Snooze Menu
-            if motion.isSnoozed {
-                Button(action: { motion.clearSnooze() }) {
-                    Label("Resume Reminders (Clear Snooze)", systemImage: "play.circle")
-                }
-            } else {
-                Menu {
-                    Button("Snooze for 5 minutes") { motion.snooze(minutes: 5) }
-                    Button("Snooze for 15 minutes") { motion.snooze(minutes: 15) }
-                    Button("Snooze for 30 minutes") { motion.snooze(minutes: 30) }
-                    Button("Snooze for 1 hour") { motion.snooze(minutes: 60) }
                 } label: {
-                    Label("Snooze Alerts...", systemImage: "moon.zzz")
-                }
-            }
-            
-            if breakTimer.isEnabled {
-                HStack {
-                    Label(
-                        breakTimer.isBreakDue ? "20-20-20 Break Due!" : "Next Break: \(Int(ceil(breakTimer.secondsRemaining / 60)))m",
-                        systemImage: "timer"
-                    )
-                    .font(.caption)
-                    .foregroundColor(breakTimer.isBreakDue ? .orange : .secondary)
-                    
-                    Spacer()
-                    
-                    if breakTimer.isBreakDue {
-                        Button("Rest Eyes") { breakTimer.startBreak() }
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.mini)
+                    HStack(spacing: 5) {
+                        Image(systemName: motion.activeProfile.icon)
+                        Text(motion.activeProfile.rawValue)
+                            .lineLimit(1)
                     }
+                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                    .foregroundColor(CREDPalette.phantomGray)
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+
+                Spacer()
+
+                if breakTimer.isEnabled {
+                    Text(breakTimer.isBreakDue ? "Break due" : "Break \(Int(ceil(breakTimer.secondsRemaining / 60)))m")
+                        .font(.system(size: 11, weight: .medium, design: .rounded).monospacedDigit())
+                        .foregroundColor(breakTimer.isBreakDue ? CREDPalette.champagneGold : CREDPalette.phantomGray)
                 }
             }
-            
-            Divider()
-            
-            // Primary Quick Actions
-            Button(action: { calibrator.triggerInstantDoubleNodCalibration() }) {
-                Label("Set Neutral Upright", systemImage: "scope")
-            }
-            .disabled(!motion.isConnected)
-            
-            Button(action: {
-                if motion.isTracking { motion.stopTracking() } else { motion.startTracking() }
-            }) {
-                Label(motion.isTracking ? "Pause Tracking" : "Resume Tracking", systemImage: motion.isTracking ? "pause.circle" : "play.circle")
-            }
-            
-            Button(action: { SpatialPostureCueEngine.shared.playLiftCue(severity: 0.6) }) {
-                Label("Test Spatial Lift Cue", systemImage: "headphones")
-            }
-            
-            Button(action: { miniDesk.toggleCompanion() }) {
-                Label(miniDesk.isCompanionVisible ? "Hide Posture Buddy" : "Show Posture Buddy", systemImage: "person.crop.circle")
-            }
-            
-            Button(action: { motion.toggleSimulation() }) {
-                Label(motion.isSimulated ? "Exit Demo Mode" : "Try Demo Mode", systemImage: "wand.and.stars")
-            }
-            
-            Divider()
-            
-            Button(action: { openDashboard() }) {
-                Label("Open Dashboard...", systemImage: "macwindow")
-            }
-            
-            Button(action: { AppDelegate.shared?.closeAllWindowsAndHideToMenuBar() }) {
-                Label("Hide to Menu Bar", systemImage: "menubar.arrow.up.rectangle")
-            }
-            
-            Button(action: {
-                openDashboard()
-                AppUpdateManager.shared.checkForUpdates()
-            }) {
-                Label("Check for Updates...", systemImage: "arrow.triangle.2.circlepath")
-            }
-            
-            Divider()
-            
-            Button(action: {
-                AppDelegate.isExplicitQuitFromMenuBar = true
-                NSApplication.shared.terminate(nil)
-            }) {
-                Label("Quit Nod", systemImage: "power")
+            .padding(.horizontal, 4)
+
+            Divider().opacity(0.22)
+
+            // 4. Minimal Footer Actions (borderless, zero clutter)
+            VStack(spacing: 2) {
+                popoverRow(icon: "macwindow", title: "Open Nod Dashboard") {
+                    openDashboard()
+                }
+                popoverRow(icon: "power", title: "Quit Nod", isSubtle: true) {
+                    AppDelegate.isExplicitQuitFromMenuBar = true
+                    NSApplication.shared.terminate(nil)
+                }
             }
         }
         .padding(14)
-        .frame(width: 285)
+        .frame(width: 288)
+    }
+
+    private func quickTile(icon: String, label: String, isActive: Bool, accent: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .semibold))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundColor(isActive ? accent : CREDPalette.platinumWhite.opacity(0.75))
+                Text(label)
+                    .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                    .foregroundColor(CREDPalette.platinumWhite.opacity(0.88))
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(isActive ? accent.opacity(0.14) : Color.white.opacity(0.055))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(isActive ? accent.opacity(0.32) : Color.white.opacity(0.09), lineWidth: 0.6)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func popoverRow(icon: String, title: String, isSubtle: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 9) {
+                Image(systemName: icon)
+                    .font(.system(size: 12.5, weight: .medium))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundColor(isSubtle ? CREDPalette.phantomGray : CREDPalette.platinumWhite.opacity(0.85))
+                    .frame(width: 16)
+                Text(title)
+                    .font(.system(size: 12.5, weight: .medium, design: .rounded))
+                    .foregroundColor(isSubtle ? CREDPalette.phantomGray : CREDPalette.platinumWhite)
+                Spacer()
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
     
     private var headerTitle: String {
-        if !motion.isConnected { return "No AirPods Connected" }
-        if LocomotionFilter.shared.state == .walkingOrMoving { return "Walking Detected" }
-        return motion.postureState.rawValue
+        if !motion.isConnected { return "Standby" }
+        if LocomotionFilter.shared.state == .walkingOrMoving { return "Walking" }
+        switch motion.postureState {
+        case .optimal: return "Aligned"
+        case .warning: return "Gentle drift"
+        case .slouching: return "Lift gently"
+        case .snoozed: return "Snoozed"
+        case .disconnected: return "Standby"
+        }
     }
     
     private var headerSubtitle: String {
-        if motion.isSnoozed { return "Snoozed for \(Int(ceil(motion.snoozeTimeRemaining / 60)))m" }
-        if motion.isConnected { return "Pitch \(Int(motion.deltaPitch))°, Roll \(Int(motion.deltaRoll))°" }
-        return "Put on AirPods 3, 4, Pro, or Max"
+        if motion.isSnoozed { return "Resumes in \(Int(ceil(motion.snoozeTimeRemaining / 60)))m" }
+        if motion.isConnected { return "Pitch \(Int(motion.deltaPitch))° · Roll \(Int(motion.deltaRoll))°" }
+        return "Put on AirPods to begin"
     }
     
     private func contextPill(icon: String, text: String, color: Color) -> some View {

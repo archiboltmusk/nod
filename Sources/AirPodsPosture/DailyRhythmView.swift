@@ -62,10 +62,36 @@ public struct DailyRhythmView: View {
                 }
                 .padding(24)
                 .credCard(cornerRadius: 24, elevation: 10)
+
+                // 3. Daily 1-Line Desk Ergonomics Tip (fixes "apps don't address root cause")
+                HStack(spacing: 10) {
+                    Image(systemName: "lightbulb.fill")
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundColor(CREDPalette.champagneGold)
+                    Text(dailyErgonomicTip)
+                        .font(.system(size: 12.5, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite.opacity(0.82))
+                    Spacer()
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 13)
+                .credCard(cornerRadius: 16, elevation: 4)
             }
             .padding(28)
             .frame(maxWidth: 860)
             .frame(maxWidth: .infinity)
         }
+    }
+
+    private var dailyErgonomicTip: String {
+        let tips = [
+            "Raise the top third of your display to eye level to cut forward neck load nearly in half.",
+            "Pull your keyboard closer so your elbows rest gently at 90° without reaching forward.",
+            "Unclench your jaw and drop your shoulders away from your ears for 5 slow breaths.",
+            "Keep both feet flat on the floor—crossing legs subtly rotates your pelvis and pulls your head forward.",
+            "A 30-second chin tuck every hour retrains deep neck flexors faster than any reminder alone."
+        ]
+        let dayIndex = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0
+        return tips[dayIndex % tips.count]
     }
 }
