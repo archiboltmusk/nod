@@ -11,32 +11,8 @@ public struct ContentView: View {
     
     @AppStorage("appVisualTheme") var appVisualTheme: String = "credStandard"
     @AppStorage("hasCompletedADAOnboarding") var hasCompletedADAOnboarding: Bool = false
-    @State private var selectedTab: TabItem = .posture
-    @State private var isShowingOnboardingSheet: Bool = false
-    
-    public enum TabItem: String, CaseIterable, Identifiable {
-        case posture = "Posture Monitor"
-        case rhythm = "Daily Rhythm & Mobility"
-        case settings = "Settings & Hardware"
-        
-        public var id: String { rawValue }
-        
-        public var icon: String {
-            switch self {
-            case .posture: return "person.crop.artzone"
-            case .rhythm: return "figure.mind.and.body"
-            case .settings: return "gearshape.2.fill"
-            }
-        }
-        
-        public var iconColor: Color {
-            switch self {
-            case .posture: return CREDPalette.emeraldPlasma
-            case .rhythm: return CREDPalette.electricCyan
-            case .settings: return CREDPalette.champagneGold
-            }
-        }
-    }
+    @State private var isShowingSettingsSheet: Bool = false
+    @State private var isShowingMobilitySheet: Bool = false
     
     public init() {}
     
@@ -49,13 +25,13 @@ public struct ContentView: View {
                     colors: [CREDPalette.electricCyan.opacity(0.14), .clear],
                     center: .topLeading,
                     startRadius: 40,
-                    endRadius: 520
+                    endRadius: 560
                 )
                 RadialGradient(
-                    colors: [CREDPalette.emeraldPlasma.opacity(0.10), .clear],
+                    colors: [CREDPalette.emeraldPlasma.opacity(0.11), .clear],
                     center: .bottomTrailing,
                     startRadius: 60,
-                    endRadius: 540
+                    endRadius: 580
                 )
             }
             .ignoresSafeArea()
@@ -71,57 +47,50 @@ public struct ContentView: View {
                     removal: .opacity.combined(with: .scale(scale: 0.96))
                 ))
             } else {
-                NavigationSplitView {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Nod")
-                            .font(.system(size: 12, weight: .semibold, design: .rounded))
-                            .foregroundColor(CREDPalette.phantomGray)
-                            .padding(.horizontal, 14)
-                            .padding(.top, 14)
-                            .padding(.bottom, 6)
-
-                        ForEach(TabItem.allCases) { tab in
-                            sidebarRow(tab)
-                        }
-
-                        Spacer()
-
-                        Divider()
-                            .opacity(0.2)
-                            .padding(.horizontal, 12)
-
-                        // Sidebar Footer: Live Hardware Connection Indicator
-                        SidebarConnectionFooterView()
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 6)
+                NavigationStack {
+                    PostureTabContentView(onStartReset: {
+                        isShowingMobilitySheet = true
+                    })
                     .navigationTitle("Nod")
-                    .navigationSplitViewColumnWidth(min: 224, ideal: 240, max: 270)
-                } detail: {
-                    Group {
-                        switch selectedTab {
-                        case .posture:
-                            PostureTabContentView(onStartReset: {
-                                withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
-                                    selectedTab = .rhythm
-                                }
-                            })
-                        case .rhythm:
-                            DailyRhythmView()
-                        case .settings:
-                            SettingsView(motion: motion)
-                        }
-                    }
-                    .navigationTitle(selectedTab.rawValue)
                     .toolbar {
+                        ToolbarItem(placement: .navigation) {
+                            HStack(spacing: 6) {
+                                Circle()
+                                    .fill(motion.isSimulated ? CREDPalette.electricCyan : (motion.isConnected ? CREDPalette.emeraldPlasma : CREDPalette.phantomGray))
+                                    .frame(width: 7, height: 7)
+                                Text(motion.isSimulated ? "Demo" : (motion.isConnected ? "AirPods Connected" : "Standby"))
+                                    .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                                    .foregroundColor(CREDPalette.phantomGray)
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(Color.white.opacity(0.05), in: Capsule())
+                        }
                         ToolbarItemGroup(placement: .primaryAction) {
+                            Button(action: {
+                                isShowingMobilitySheet = true
+                            }) {
+                                Image(systemName: "figure.mind.and.body")
+                                    .symbolRenderingMode(.hierarchical)
+                            }
+                            .help("2-Minute Guided Mobility Reset")
+                            
                             Button(action: {
                                 _ = motion.calibrateCurrentPosture(force: true)
                             }) {
                                 Image(systemName: "scope")
+                                    .symbolRenderingMode(.hierarchical)
                             }
                             .disabled(!motion.isConnected)
                             .help("Calibrate neutral upright (⌘⇧C)")
+                            
+                            Button(action: {
+                                isShowingSettingsSheet = true
+                            }) {
+                                Image(systemName: "gearshape")
+                                    .symbolRenderingMode(.hierarchical)
+                            }
+                            .help("Settings & Hardware")
                         }
                     }
                 }
@@ -160,55 +129,45 @@ public struct ContentView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .frame(minWidth: 1080, minHeight: 700)
+        .frame(minWidth: 1020, minHeight: 700)
         .sheet(isPresented: $fitSentinel.isFitGuidePresented) {
             AirPodsFitVerificationGuideView()
         }
-        .sheet(isPresented: $isShowingOnboardingSheet) {
-            ADAOnboardingView {
-                isShowingOnboardingSheet = false
-            }
-            .frame(minWidth: 820, minHeight: 600)
-        }
-    }
-    
-    @ViewBuilder
-    private func sidebarRow(_ tab: TabItem) -> some View {
-        let isSelected = selectedTab == tab
-        Button(action: {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
-                selectedTab = tab
-            }
-        }) {
-            HStack(spacing: 10) {
-                Image(systemName: tab.icon)
-                    .font(.system(size: 14, weight: isSelected ? .semibold : .regular))
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundColor(isSelected ? tab.iconColor : CREDPalette.phantomGray)
-                    .frame(width: 20)
-                Text(tab.rawValue)
-                    .font(.system(size: 13, weight: isSelected ? .semibold : .medium, design: .rounded))
-                    .foregroundColor(isSelected ? CREDPalette.platinumWhite : CREDPalette.platinumWhite.opacity(0.72))
-                Spacer()
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .background(
-                Group {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(Color.white.opacity(0.10))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .stroke(CREDPalette.specularRimStroke, lineWidth: 0.6)
-                            )
-                    } else {
-                        Color.clear
-                    }
+        .sheet(isPresented: $isShowingMobilitySheet) {
+            VStack(spacing: 0) {
+                HStack {
+                    Text("Guided Mobility Reset")
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite)
+                    Spacer()
+                    Button("Done") { isShowingMobilitySheet = false }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
                 }
-            )
-            .contentShape(Rectangle())
+                .padding(18)
+                Divider().opacity(0.2)
+                DailyRhythmView()
+            }
+            .background(CREDPalette.canvasBg)
+            .frame(minWidth: 660, minHeight: 580)
         }
-        .buttonStyle(.plain)
+        .sheet(isPresented: $isShowingSettingsSheet) {
+            VStack(spacing: 0) {
+                HStack {
+                    Text("Settings & Hardware")
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite)
+                    Spacer()
+                    Button("Done") { isShowingSettingsSheet = false }
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                }
+                .padding(18)
+                Divider().opacity(0.2)
+                SettingsView(motion: motion)
+            }
+            .background(CREDPalette.canvasBg)
+            .frame(minWidth: 680, minHeight: 620)
+        }
     }
 }
