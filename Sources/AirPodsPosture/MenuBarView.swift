@@ -192,7 +192,7 @@ public struct MenuBarView: View {
                 AppDelegate.isExplicitQuitFromMenuBar = true
                 NSApplication.shared.terminate(nil)
             }) {
-                Label("Quit Poise", systemImage: "power")
+                Label("Quit Nod", systemImage: "power")
             }
         }
         .padding(14)

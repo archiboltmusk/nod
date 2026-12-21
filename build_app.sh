@@ -103,9 +103,9 @@ cat << EOF > "$CONTENTS_DIR/Info.plist"
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Poise</string>
+    <string>Nod</string>
     <key>CFBundleDisplayName</key>
-    <string>Poise</string>
+    <string>Nod</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -119,13 +119,13 @@ cat << EOF > "$CONTENTS_DIR/Info.plist"
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSMotionUsageDescription</key>
-    <string>Poise uses AirPods motion sensors strictly on-device to notice gentle forward head drift. Motion data never leaves your Mac.</string>
+    <string>Nod uses AirPods motion sensors strictly on-device to notice gentle forward head drift. Motion data never leaves your Mac.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>Poise uses Bluetooth to detect connected AirPods (3rd gen+, Pro, Max) and Beats Fit Pro.</string>
+    <string>Nod uses Bluetooth to detect connected AirPods (3rd gen+, Pro, Max) and Beats Fit Pro.</string>
     <key>NSBluetoothPeripheralUsageDescription</key>
-    <string>Poise connects to AirPods motion sensors to track head orientation on-device.</string>
+    <string>Nod connects to AirPods motion sensors to track head orientation on-device.</string>
     <key>NSCameraUsageDescription</key>
-    <string>Poise optionally uses Continuity Camera on-device to track head angle when your AirPods are charging.</string>
+    <string>Nod optionally uses Continuity Camera on-device to track head angle when your AirPods are charging.</string>
 </dict>
 </plist>
 EOF
@@ -163,7 +163,7 @@ fi
 
 chmod -R u+rwX,go+rX "$TMP_DMG"
 rm -f "$DIR/$DMG_NAME"
-hdiutil create -volname "Poise" -srcfolder "$TMP_DMG" -ov -format UDZO "$DIR/$DMG_NAME" > /dev/null
+hdiutil create -volname "Nod" -srcfolder "$TMP_DMG" -ov -format UDZO "$DIR/$DMG_NAME" > /dev/null
 rm -rf "$TMP_DMG"
 
 # Optional Apple Notarization when NOTARY_PROFILE + APPLE_SIGN_IDENTITY are configured

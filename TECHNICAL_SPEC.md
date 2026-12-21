@@ -1,4 +1,4 @@
-# AirPodsIQ — Sensor-to-Feature & Reliability Technical Spec
+# Nod — Sensor-to-Feature & Reliability Technical Spec
 
 > **One-Sentence Positioning:** *The calmest posture companion on your Mac—it only taps your shoulder when you need it, and lets you control your computer with your head when you don't.*
 

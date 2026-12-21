@@ -73,7 +73,7 @@ public struct ContentView: View {
             } else {
                 NavigationSplitView {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Poise")
+                        Text("Nod")
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
                             .foregroundColor(CREDPalette.phantomGray)
                             .padding(.horizontal, 14)
@@ -95,7 +95,7 @@ public struct ContentView: View {
                     }
                     .padding(.horizontal, 8)
                     .padding(.bottom, 6)
-                    .navigationTitle("Poise")
+                    .navigationTitle("Nod")
                     .navigationSplitViewColumnWidth(min: 224, ideal: 240, max: 270)
                 } detail: {
                     Group {
