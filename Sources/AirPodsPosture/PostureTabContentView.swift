@@ -5,6 +5,7 @@ public struct PostureTabContentView: View {
     @ObservedObject private var motion = MotionManager.shared
     @ObservedObject private var companion = FloatingMiniDeskCompanionManager.shared
     @ObservedObject private var fitSentinel = AirPodsInsertionFitSentinel.shared
+    @ObservedObject private var fatigueProfiler = HourlyFatigueProfiler.shared
     private var dailyStore = PostureDailyStore.shared
     private var physicsTrainer = DualSensorPhysicsTrainer.shared
     @State private var showsResetConfirmation = false
@@ -55,6 +56,19 @@ public struct PostureTabContentView: View {
                         values: [0.32, 0.54, 0.48, 0.72, 0.65, 0.80, max(0.08, dailyStore.goalProgress)]
                     )
                     .padding(.top, 4)
+
+                    if let window = vulnerableHourLabel {
+                        HStack(spacing: 6) {
+                            Image(systemName: "clock")
+                                .font(.system(size: 11))
+                                .foregroundColor(CREDPalette.moltenRuby)
+                            Text("\(window) is your most drift-prone window today")
+                                .font(.system(size: 12, design: .rounded))
+                                .foregroundColor(CREDPalette.phantomGray)
+                            Spacer()
+                        }
+                        .padding(.top, 4)
+                    }
                 }
                 .padding(22)
                 .credCard(cornerRadius: 24, elevation: 8)
@@ -164,6 +178,20 @@ public struct PostureTabContentView: View {
         .padding(26)
         .frame(maxWidth: .infinity)
         .credCard(cornerRadius: 28, elevation: 14, glowColor: isLive ? tier.accentColor : .clear)
+    }
+
+    private var vulnerableHourLabel: String? {
+        let pairs = fatigueProfiler.hourlyPoorSeconds.enumerated()
+        guard let peak = pairs.max(by: { $0.element < $1.element }), peak.element >= 30 else {
+            return nil
+        }
+        func fmt(_ h: Int) -> String {
+            let norm = h % 24
+            let suffix = norm < 12 ? "AM" : "PM"
+            let h12 = norm % 12 == 0 ? 12 : norm % 12
+            return "\(h12) \(suffix)"
+        }
+        return "\(fmt(peak.offset))–\(fmt(peak.offset + 1))"
     }
 
     private func metricCard(title: String, value: String, unit: String, accent: Color) -> some View {

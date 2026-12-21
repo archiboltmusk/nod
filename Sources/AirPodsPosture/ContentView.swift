@@ -123,41 +123,37 @@ public struct ContentView: View {
                 }
             }
             
-            // Fullscreen 20-20-20 Break Overlay
+            // Non-blocking ambient 20-20-20 Break Toast (no full-screen popup)
             if breakTimer.isBreakActive {
-                ZStack {
-                    Color.black.opacity(0.85)
-                        .ignoresSafeArea()
-                    
-                    VStack(spacing: 20) {
-                        Image(systemName: "eye.fill")
-                            .font(.system(size: 64))
+                VStack {
+                    Spacer()
+                    HStack(spacing: 14) {
+                        Image(systemName: "eye")
+                            .font(.system(size: 18, weight: .semibold))
                             .foregroundColor(CREDPalette.electricCyan)
-                        
-                        Text("20-20-20 Ergonomic Eye & Posture Reset")
-                            .font(.title.bold())
-                            .foregroundColor(CREDPalette.platinumWhite)
-                        
-                        Text("Look at an object 20 feet (6m) away for 20 seconds. Roll your shoulders and gently extend your cervical spine.")
-                            .font(.body)
-                            .foregroundColor(CREDPalette.phantomGray)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: 450)
-                        
-                        Text("\(Int(breakTimer.secondsRemaining))s")
-                            .font(.system(size: 48, weight: .heavy, design: .monospaced))
-                            .foregroundColor(CREDPalette.electricCyan)
-                        
-                        Button("Skip Break") {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("20-20-20 eye & posture reset")
+                                .font(.system(size: 13, weight: .semibold, design: .rounded))
+                                .foregroundColor(CREDPalette.platinumWhite)
+                            Text("Look 20 ft away and relax your shoulders · \(Int(breakTimer.secondsRemaining))s")
+                                .font(.system(size: 11, design: .rounded).monospacedDigit())
+                                .foregroundColor(CREDPalette.phantomGray)
+                        }
+                        Spacer(minLength: 12)
+                        Button("Dismiss") {
                             breakTimer.completeBreak()
                         }
                         .buttonStyle(.bordered)
-                        .tint(CREDPalette.electricCyan)
+                        .controlSize(.small)
                     }
-                    .padding(40)
-                    .credCard(cornerRadius: 24, elevation: 20)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .credCard(cornerRadius: 18, elevation: 12)
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 22)
+                    .frame(maxWidth: 540)
                 }
-                .transition(.opacity)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .frame(minWidth: 1000, minHeight: 680)

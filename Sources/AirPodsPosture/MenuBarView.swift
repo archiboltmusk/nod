@@ -17,13 +17,13 @@ public struct MenuBarView: View {
     }
     
     private var statusColor: Color {
-        if LocomotionFilter.shared.state == .walkingOrMoving { return .teal }
+        if LocomotionFilter.shared.state == .walkingOrMoving { return CREDPalette.emeraldPlasma }
         switch motion.postureState {
-        case .optimal: return .green
-        case .warning: return .orange
-        case .slouching: return .red
-        case .snoozed: return .blue
-        case .disconnected: return .gray
+        case .optimal: return CREDPalette.emeraldPlasma    // Calming Teal #26A69A
+        case .warning: return CREDPalette.champagneGold    // Soft Yellow #F6C453
+        case .slouching: return CREDPalette.moltenRuby     // Soft Coral #FF8A65 (no harsh red)
+        case .snoozed: return CREDPalette.electricCyan
+        case .disconnected: return CREDPalette.phantomGray
         }
     }
     
