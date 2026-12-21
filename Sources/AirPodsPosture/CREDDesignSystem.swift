@@ -3,8 +3,8 @@ import AppKit
 
 // MARK: - Apple Liquid Glass Design System (Low-Power Native Material Hierarchy)
 public struct CREDPalette {
-    // Canvas & Surface Hierarchy (refined obsidian-slate, zero GPU blur cost on backdrop)
-    public static let canvasBg            = Color(red: 0.043, green: 0.047, blue: 0.060) // #0B0C0F
+    // Deep Apple Fitness+ Cinema Stage (absolute contrast so glowing rings pop)
+    public static let canvasBg            = Color(red: 0.024, green: 0.027, blue: 0.039) // #06070A
     public static let cardSurface         = Color.white.opacity(0.055)
     public static let cardElevated        = Color.white.opacity(0.090)
     public static let cardHighlight       = Color.white.opacity(0.140)

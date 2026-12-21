@@ -143,13 +143,22 @@ public struct PostureTabContentView: View {
                     .background(Capsule().fill(Color.white.opacity(0.06)))
             }
 
-            BevelPostureRing(
+            NodActivityTriad(
+                alignedProgress: dailyStore.goalProgress,
+                mobilityProgress: min(1.0, Double(max(0, motion.slouchEventCount == 0 && isLive ? 1 : 0)) * 0.45 + (motion.isCalibrated ? 0.55 : 0.2)),
+                rhythmProgress: isLive ? Double(motion.postureScore) / 100.0 : 0.0,
                 score: motion.postureScore,
                 isLive: isLive,
                 headline: ringHeadline,
-                subtitle: "Put on AirPods",
-                accent: isLive ? tier.accentColor : CREDPalette.phantomGray
+                subtitle: "Put on AirPods"
             )
+
+            // Compact 3-Ring Legend (Apple Fitness+ style)
+            HStack(spacing: 18) {
+                ringLegend("Aligned", color: CREDPalette.emeraldPlasma)
+                ringLegend("Mobility", color: CREDPalette.electricCyan)
+                ringLegend("Rhythm", color: CREDPalette.moltenRuby)
+            }
 
             Text(isLive && !motion.isCalibrated ? "Sit in your most comfortable posture and tap Calibrate." : statusDetail)
                 .font(.system(size: 14, weight: .regular, design: .rounded))
@@ -194,6 +203,15 @@ public struct PostureTabContentView: View {
         return "\(fmt(peak.offset))–\(fmt(peak.offset + 1))"
     }
 
+    private func ringLegend(_ label: String, color: Color) -> some View {
+        HStack(spacing: 6) {
+            Circle().fill(color).frame(width: 7, height: 7)
+            Text(label)
+                .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                .foregroundColor(CREDPalette.phantomGray)
+        }
+    }
+
     private func metricCard(title: String, value: String, unit: String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
@@ -203,6 +221,7 @@ public struct PostureTabContentView: View {
                 Text(value)
                     .font(.system(size: 28, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundColor(CREDPalette.platinumWhite)
+                    .contentTransition(.numericText())
                 Text(unit)
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundColor(accent)

@@ -7,6 +7,7 @@ public struct SettingsView: View {
     @ObservedObject var haptics = SyntheticEarHapticEngine.shared
     @ObservedObject var breakTimer = ErgonomicBreakTimer.shared
     @ObservedObject var glance = GlanceAndLockAutoCalibrator.shared
+    @ObservedObject var headShortcuts = HeadShortcutsActionRunner.shared
     private var dailyStore = PostureDailyStore.shared
     private var physicsTrainer = DualSensorPhysicsTrainer.shared
     
@@ -161,6 +162,31 @@ public struct SettingsView: View {
                     }
                     
                     Toggle("20-20-20 Eye & Posture Break Reminder", isOn: $breakTimer.isEnabled)
+                }
+                .padding(22)
+                .credCard(cornerRadius: 22, elevation: 10)
+                
+                // 3.5 Head Gesture Shortcuts (Unique AirPods Mac Controller Differentiator)
+                VStack(alignment: .leading, spacing: 14) {
+                    Label("Head Gesture Shortcuts", systemImage: "dot.radiowaves.left.and.right")
+                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite)
+                    
+                    Toggle("Enable AirPods Head Gestures", isOn: $headShortcuts.isEnabled)
+                    
+                    Text("Control your Mac hands-free with gentle nods, shakes, and tilts (1-Euro filtered to ignore normal desk movement).")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    
+                    HStack {
+                        Text("Last gesture: \(headShortcuts.lastDetectedGesture)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Text("Action: \(headShortcuts.lastExecutedAction)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundColor(CREDPalette.electricCyan)
+                    }
                 }
                 .padding(22)
                 .credCard(cornerRadius: 22, elevation: 10)

@@ -230,6 +230,147 @@ public struct LiquidPillStepper: View {
     }
 }
 
+// MARK: - Apple Fitness+ Inspired 3-Ring Triad for Nod (Aligned · Mobility · Rhythm)
+/// Three concentric conic-gradient rings with smooth spring progress, rolling numeric digits,
+/// and a subtle closure glow when daily goal completes — zero continuous idle GPU loops.
+public struct NodActivityTriad: View {
+    public let alignedProgress: Double   // 0...1 (outer ring: Teal -> Mint)
+    public let mobilityProgress: Double  // 0...1 (middle ring: Sky -> Indigo)
+    public let rhythmProgress: Double    // 0...1 (inner ring: Soft Yellow -> Soft Coral)
+    public let score: Int
+    public let isLive: Bool
+    public let headline: String
+    public let subtitle: String
+
+    @State private var pulseClosure = false
+
+    public init(
+        alignedProgress: Double,
+        mobilityProgress: Double,
+        rhythmProgress: Double,
+        score: Int,
+        isLive: Bool,
+        headline: String,
+        subtitle: String
+    ) {
+        self.alignedProgress = max(0, min(1, alignedProgress))
+        self.mobilityProgress = max(0, min(1, mobilityProgress))
+        self.rhythmProgress = max(0, min(1, rhythmProgress))
+        self.score = max(0, min(100, score))
+        self.isLive = isLive
+        self.headline = headline
+        self.subtitle = subtitle
+    }
+
+    private func ring(diameter: CGFloat, lineWidth: CGFloat, progress: Double, colors: [Color]) -> some View {
+        let clamped = isLive ? max(0.02, progress) : 0.0
+        return ZStack {
+            Circle()
+                .stroke(colors[0].opacity(0.14), lineWidth: lineWidth)
+                .frame(width: diameter, height: diameter)
+            Circle()
+                .trim(from: 0, to: clamped)
+                .stroke(
+                    AngularGradient(
+                        gradient: Gradient(colors: colors),
+                        center: .center,
+                        startAngle: .degrees(0),
+                        endAngle: .degrees(360)
+                    ),
+                    style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+                .frame(width: diameter, height: diameter)
+                .shadow(color: colors[0].opacity(isLive ? 0.35 : 0.0), radius: progress >= 1.0 ? 12 : 6)
+                .animation(.spring(response: 0.55, dampingFraction: 0.84), value: clamped)
+        }
+    }
+
+    public var body: some View {
+        ZStack {
+            // Soft static ambient stage halo (zero continuous GPU blur cost)
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [
+                            (isLive ? CREDPalette.emeraldPlasma : CREDPalette.phantomGray).opacity(pulseClosure ? 0.28 : 0.16),
+                            CREDPalette.electricCyan.opacity(isLive ? 0.08 : 0.0),
+                            .clear
+                        ],
+                        center: .center,
+                        startRadius: 48,
+                        endRadius: 142
+                    )
+                )
+                .frame(width: 284, height: 284)
+                .scaleEffect(pulseClosure ? 1.06 : 1.0)
+
+            // Outer Ring — Aligned (Teal -> Luminous Mint)
+            ring(
+                diameter: 224,
+                lineWidth: 15,
+                progress: alignedProgress,
+                colors: [CREDPalette.emeraldPlasma, Color(red: 0.36, green: 0.94, blue: 0.78), CREDPalette.emeraldPlasma]
+            )
+
+            // Middle Ring — Mobility (Sky -> Soft Indigo)
+            ring(
+                diameter: 186,
+                lineWidth: 15,
+                progress: mobilityProgress,
+                colors: [CREDPalette.electricCyan, Color(red: 0.55, green: 0.62, blue: 1.0), CREDPalette.electricCyan]
+            )
+
+            // Inner Ring — Rhythm (Soft Yellow -> Soft Coral)
+            ring(
+                diameter: 148,
+                lineWidth: 15,
+                progress: rhythmProgress,
+                colors: [CREDPalette.champagneGold, CREDPalette.moltenRuby, CREDPalette.champagneGold]
+            )
+
+            // Inner Hero Readout (SF Rounded + watchOS numericText roll)
+            VStack(spacing: 2) {
+                if isLive {
+                    HStack(alignment: .firstTextBaseline, spacing: 1) {
+                        Text("\(score)")
+                            .font(.system(size: 46, weight: .bold, design: .rounded).monospacedDigit())
+                            .foregroundColor(CREDPalette.platinumWhite)
+                            .contentTransition(.numericText())
+                        Text("%")
+                            .font(.system(size: 16, weight: .semibold, design: .rounded))
+                            .foregroundColor(CREDPalette.phantomGray)
+                    }
+                    Text(headline)
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.emeraldPlasma)
+                } else {
+                    Image(systemName: "airpodsmax")
+                        .font(.system(size: 28, weight: .light))
+                        .foregroundColor(CREDPalette.platinumWhite.opacity(0.68))
+                        .padding(.bottom, 1)
+                    Text(headline)
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite.opacity(0.9))
+                    Text(subtitle)
+                        .font(.system(size: 10.5, weight: .regular, design: .rounded))
+                        .foregroundColor(CREDPalette.phantomGray)
+                }
+            }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: 118)
+        }
+        .onChange(of: alignedProgress) { _, newValue in
+            if newValue >= 1.0 {
+                withAnimation(.easeOut(duration: 0.45)) { pulseClosure = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                    withAnimation(.easeInOut(duration: 0.6)) { pulseClosure = false }
+                }
+            }
+        }
+    }
+}
+
 /// Calm 7-day alignment sparkline bar ribbon (pure SwiftUI capsules, zero GPU overhead).
 public struct WeeklyAlignmentRibbon: View {
     public let values: [Double] // 0...1 per day (7 items)
