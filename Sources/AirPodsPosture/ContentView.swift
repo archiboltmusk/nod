@@ -101,7 +101,11 @@ public struct ContentView: View {
                     Group {
                         switch selectedTab {
                         case .posture:
-                            PostureTabContentView()
+                            PostureTabContentView(onStartReset: {
+                                withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
+                                    selectedTab = .rhythm
+                                }
+                            })
                         case .rhythm:
                             DailyRhythmView()
                         case .settings:
@@ -179,6 +183,7 @@ public struct ContentView: View {
             HStack(spacing: 10) {
                 Image(systemName: tab.icon)
                     .font(.system(size: 14, weight: isSelected ? .semibold : .regular))
+                    .symbolRenderingMode(.hierarchical)
                     .foregroundColor(isSelected ? tab.iconColor : CREDPalette.phantomGray)
                     .frame(width: 20)
                 Text(tab.rawValue)

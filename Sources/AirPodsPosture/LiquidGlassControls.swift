@@ -374,15 +374,23 @@ public struct NodActivityTriad: View {
 /// Livity-inspired "Body Battery" card tailored calmly to neck posture freshness.
 public struct NeckFreshnessCard: View {
     public let freshnessPercent: Int
-    public let verdict: String        // "Aligned" | "Reset" | "Break"
+    public let verdict: String        // "Ready" | "Aligned" | "Reset" | "Break"
     public let hint: String
     public let accent: Color
+    public var onResetAction: (() -> Void)?
 
-    public init(freshnessPercent: Int, verdict: String, hint: String, accent: Color) {
+    public init(
+        freshnessPercent: Int,
+        verdict: String,
+        hint: String,
+        accent: Color,
+        onResetAction: (() -> Void)? = nil
+    ) {
         self.freshnessPercent = max(0, min(100, freshnessPercent))
         self.verdict = verdict
         self.hint = hint
         self.accent = accent
+        self.onResetAction = onResetAction
     }
 
     public var body: some View {
@@ -391,6 +399,7 @@ public struct NeckFreshnessCard: View {
                 HStack(spacing: 8) {
                     Image(systemName: freshnessPercent >= 70 ? "battery.100percent" : (freshnessPercent >= 40 ? "battery.50percent" : "battery.25percent"))
                         .font(.system(size: 14, weight: .semibold))
+                        .symbolRenderingMode(.hierarchical)
                         .foregroundColor(accent)
                     Text("Neck freshness")
                         .font(.system(size: 13.5, weight: .semibold, design: .rounded))
@@ -417,20 +426,48 @@ public struct NeckFreshnessCard: View {
                     Capsule()
                         .fill(
                             LinearGradient(
-                                colors: [accent.opacity(0.85), accent],
+                                colors: [accent.opacity(0.82), accent],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
                         )
                         .frame(width: max(8, geo.size.width * (Double(freshnessPercent) / 100.0)))
                         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: freshnessPercent)
+                    // Livity-style subtle zone divider ticks at 45% (Break|Reset) and 70% (Reset|Aligned)
+                    Rectangle()
+                        .fill(Color.black.opacity(0.55))
+                        .frame(width: 1.5, height: 8)
+                        .offset(x: geo.size.width * 0.45)
+                    Rectangle()
+                        .fill(Color.black.opacity(0.55))
+                        .frame(width: 1.5, height: 8)
+                        .offset(x: geo.size.width * 0.70)
                 }
             }
             .frame(height: 8)
 
-            Text(hint)
-                .font(.system(size: 12, design: .rounded))
-                .foregroundColor(CREDPalette.phantomGray)
+            HStack(alignment: .center, spacing: 10) {
+                Text(hint)
+                    .font(.system(size: 12, design: .rounded))
+                    .foregroundColor(CREDPalette.phantomGray)
+                Spacer()
+                if let onResetAction, (verdict == "Reset" || verdict == "Break") {
+                    Button(action: onResetAction) {
+                        HStack(spacing: 4) {
+                            Text("Start 2-min reset")
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: 9, weight: .bold))
+                        }
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.white.opacity(0.10), in: Capsule())
+                        .overlay(Capsule().stroke(CREDPalette.specularRimStroke, lineWidth: 0.5))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
         }
         .padding(18)
         .credCard(cornerRadius: 20, elevation: 6)
@@ -447,30 +484,57 @@ public struct WeeklyAlignmentRibbon: View {
         self.labels = labels
     }
 
+    private var averageValue: Double {
+        guard !values.isEmpty else { return 0 }
+        return values.reduce(0, +) / Double(values.count)
+    }
+
     public var body: some View {
-        HStack(alignment: .bottom, spacing: 10) {
-            ForEach(0..<min(values.count, labels.count), id: \.self) { i in
-                let isToday = i == labels.count - 1
-                let h = max(6, CGFloat(min(1.0, max(0.08, values[i]))) * 34)
-                VStack(spacing: 5) {
-                    ZStack(alignment: .bottom) {
-                        Capsule()
-                            .fill(Color.white.opacity(0.06))
-                            .frame(width: 10, height: 34)
-                        Capsule()
-                            .fill(
-                                isToday
-                                    ? AnyShapeStyle(LinearGradient(colors: [CREDPalette.emeraldPlasma, CREDPalette.electricCyan], startPoint: .bottom, endPoint: .top))
-                                    : AnyShapeStyle(Color.white.opacity(values[i] > 0.05 ? 0.28 : 0.10))
-                            )
-                            .frame(width: 10, height: h)
+        VStack(alignment: .trailing, spacing: 6) {
+            ZStack(alignment: .bottom) {
+                // Dotted 7-day average baseline (Livity-style trend anchor)
+                GeometryReader { geo in
+                    let y = geo.size.height * (1.0 - min(0.95, max(0.08, averageValue)))
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: y))
+                        p.addLine(to: CGPoint(x: geo.size.width, y: y))
                     }
-                    Text(labels[i])
-                        .font(.system(size: 10, weight: isToday ? .semibold : .regular, design: .rounded))
-                        .foregroundColor(isToday ? CREDPalette.platinumWhite : CREDPalette.phantomGray)
+                    .stroke(
+                        Color.white.opacity(0.24),
+                        style: StrokeStyle(lineWidth: 1, dash: [4, 4])
+                    )
                 }
-                .frame(maxWidth: .infinity)
+                .frame(height: 36)
+                .padding(.bottom, 16)
+
+                HStack(alignment: .bottom, spacing: 10) {
+                    ForEach(0..<min(values.count, labels.count), id: \.self) { i in
+                        let isToday = i == labels.count - 1
+                        let h = max(6, CGFloat(min(1.0, max(0.08, values[i]))) * 36)
+                        VStack(spacing: 5) {
+                            ZStack(alignment: .bottom) {
+                                Capsule()
+                                    .fill(Color.white.opacity(0.06))
+                                    .frame(width: 10, height: 36)
+                                Capsule()
+                                    .fill(
+                                        isToday
+                                            ? AnyShapeStyle(LinearGradient(colors: [CREDPalette.emeraldPlasma, CREDPalette.electricCyan], startPoint: .bottom, endPoint: .top))
+                                            : AnyShapeStyle(Color.white.opacity(values[i] > 0.05 ? 0.30 : 0.10))
+                                    )
+                                    .frame(width: 10, height: h)
+                            }
+                            Text(labels[i])
+                                .font(.system(size: 10, weight: isToday ? .semibold : .regular, design: .rounded))
+                                .foregroundColor(isToday ? CREDPalette.platinumWhite : CREDPalette.phantomGray)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
             }
+            Text("Avg \(Int((averageValue * 100).rounded()))% of goal")
+                .font(.system(size: 10, weight: .medium, design: .rounded).monospacedDigit())
+                .foregroundColor(CREDPalette.phantomGray.opacity(0.85))
         }
     }
 }

@@ -10,7 +10,11 @@ public struct PostureTabContentView: View {
     private var physicsTrainer = DualSensorPhysicsTrainer.shared
     @State private var showsResetConfirmation = false
 
-    public init() {}
+    private let onStartReset: (() -> Void)?
+
+    public init(onStartReset: (() -> Void)? = nil) {
+        self.onStartReset = onStartReset
+    }
 
     public var body: some View {
         ScrollView {
@@ -25,7 +29,8 @@ public struct PostureTabContentView: View {
                     freshnessPercent: freshness,
                     verdict: verdictInfo.word,
                     hint: verdictInfo.hint,
-                    accent: verdictInfo.color
+                    accent: verdictInfo.color,
+                    onResetAction: onStartReset
                 )
 
                 // 3. Calm 3-Tile Metrics + 7-Day Alignment Sparkline
