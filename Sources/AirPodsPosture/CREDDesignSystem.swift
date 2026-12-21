@@ -31,12 +31,12 @@ public struct CREDPalette {
         endPoint: .bottomTrailing
     )
     
-    // Refined Apple-Calm Luminous Accents (no harsh neon glare)
-    public static let emeraldPlasma       = Color(red: 0.20, green: 0.83, blue: 0.60) // Soft Emerald #34D399
+    // Calm BodyAware-Inspired Palette (zero harsh red or clinical anxiety)
+    public static let emeraldPlasma       = Color(red: 0.149, green: 0.651, blue: 0.604) // Calming Teal #26A69A
     public static let brushedPlatinum     = Color(red: 0.90, green: 0.92, blue: 0.96)
     public static let platinumWhite       = Color(red: 0.95, green: 0.96, blue: 0.98)
-    public static let champagneGold       = Color(red: 0.96, green: 0.72, blue: 0.29) // Warm Amber #F5B84A
-    public static let moltenRuby          = Color(red: 0.98, green: 0.44, blue: 0.44) // Soft Coral #FA7070
+    public static let champagneGold       = Color(red: 0.965, green: 0.769, blue: 0.325) // Soft Yellow #F6C453
+    public static let moltenRuby          = Color(red: 1.000, green: 0.541, blue: 0.396) // Soft Coral #FF8A65
     public static let electricCyan        = Color(red: 0.36, green: 0.78, blue: 0.98) // Apple Sky #5CC7FA
     public static let phantomGray         = Color(red: 0.56, green: 0.60, blue: 0.68)
 }

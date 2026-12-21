@@ -21,7 +21,7 @@ public struct PostureTabContentView: View {
                 HStack(spacing: 14) {
                     metricCard(title: "Upright", value: "\(Int(motion.secondsGoodPosture / 60))", unit: "min", accent: CREDPalette.emeraldPlasma)
                     metricCard(title: "Tracked", value: "\(Int(motion.secondsTracked / 60))", unit: "min", accent: CREDPalette.electricCyan)
-                    metricCard(title: "Drift cues", value: "\(motion.slouchEventCount)", unit: "today", accent: CREDPalette.champagneGold)
+                    metricCard(title: "Gentle nudges", value: "\(motion.slouchEventCount)", unit: "today", accent: CREDPalette.champagneGold)
                 }
 
                 VStack(alignment: .leading, spacing: 14) {
@@ -106,8 +106,8 @@ public struct PostureTabContentView: View {
         let ringHeadline: String = {
             if !isLive { return "Standby" }
             if motion.postureScore >= 85 { return "Aligned" }
-            if motion.postureScore >= 65 { return "Drifting" }
-            return "Slouching"
+            if motion.postureScore >= 65 { return "Gentle drift" }
+            return "Lift gently"
         }()
 
         return VStack(spacing: 16) {
@@ -137,7 +137,7 @@ public struct PostureTabContentView: View {
                 accent: isLive ? tier.accentColor : CREDPalette.phantomGray
             )
 
-            Text(statusDetail)
+            Text(isLive && !motion.isCalibrated ? "Sit in your most comfortable posture and tap Calibrate." : statusDetail)
                 .font(.system(size: 14, weight: .regular, design: .rounded))
                 .foregroundColor(CREDPalette.phantomGray)
                 .multilineTextAlignment(.center)

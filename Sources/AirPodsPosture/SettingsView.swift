@@ -40,14 +40,34 @@ public struct SettingsView: View {
                     
                     Divider().opacity(0.18)
                     
-                    LiquidCapsuleSlider(
-                        title: "Forward tilt threshold",
-                        value: $motion.pitchThreshold,
-                        in: 8...35,
-                        step: 1,
-                        unit: "°",
-                        onCommit: { motion.savePreferences() }
-                    )
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("Slouch angle")
+                                .font(.system(size: 13, weight: .medium, design: .rounded))
+                                .foregroundColor(CREDPalette.platinumWhite.opacity(0.92))
+                            Spacer()
+                            LiquidPillStepper(
+                                value: Int(motion.pitchThreshold.rounded()),
+                                unit: "°",
+                                in: 8...35,
+                                step: 1
+                            ) { newVal in
+                                motion.pitchThreshold = Double(newVal)
+                                motion.savePreferences()
+                            }
+                        }
+                        LiquidCapsuleSlider(
+                            title: "Fine-tune sensitivity",
+                            value: $motion.pitchThreshold,
+                            in: 8...35,
+                            step: 1,
+                            unit: "°",
+                            onCommit: { motion.savePreferences() }
+                        )
+                        Text("Sit in your most comfortable posture and tap Calibrate. Gentle drift starts at \(Int(motion.pitchThreshold.rounded()))°.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                     
                     LiquidCapsuleSlider(
                         title: "Dwell time before cue",
