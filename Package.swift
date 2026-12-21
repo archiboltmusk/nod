@@ -25,6 +25,9 @@ let package = Package(
                 "AirPodsCore"
             ],
             path: "Sources/AirPodsPosture",
+            exclude: [
+                "Resources/PostureAura.metal"
+            ],
             resources: [
                 .process("Resources")
             ]
