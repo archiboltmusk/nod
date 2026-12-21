@@ -184,14 +184,45 @@ public struct PostureTabContentView: View {
                 ringLegend("Rhythm", color: CREDPalette.moltenRuby)
             }
 
-            Text(isLive && !motion.isCalibrated ? "Sit in your most comfortable posture and tap Calibrate." : statusDetail)
-                .font(.system(size: 14, weight: .regular, design: .rounded))
+            Text(isLive && !motion.isCalibrated ? "Grow tall · tuck chin slightly · eyes level · tap Calibrate." : statusDetail)
+                .font(.system(size: 13.5, weight: .regular, design: .rounded))
                 .foregroundColor(CREDPalette.phantomGray)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 420)
 
             sessionAction
                 .padding(.top, 2)
+
+            if physicsTrainer.isTrainingActive {
+                VStack(spacing: 6) {
+                    ProgressView(value: physicsTrainer.trainingProgress)
+                        .tint(CREDPalette.electricCyan)
+                        .frame(maxWidth: 260)
+                    HStack(spacing: 8) {
+                        Text("On-device 10s alignment check (never recorded)…")
+                            .font(.system(size: 11, design: .rounded))
+                            .foregroundColor(CREDPalette.phantomGray)
+                        Button("Stop") {
+                            physicsTrainer.stopPhysicsTrainingSession()
+                        }
+                        .buttonStyle(.borderless)
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    }
+                }
+                .padding(.top, 2)
+            } else if isLive {
+                Button(action: {
+                    physicsTrainer.startPhysicsTrainingSession()
+                }) {
+                    Label(
+                        physicsTrainer.hasCompletedPhysicsTraining ? "Re-run 10s camera check" : "Optional 10s camera check",
+                        systemImage: "camera.aperture"
+                    )
+                    .font(.system(size: 11.5, weight: .medium, design: .rounded))
+                    .foregroundColor(CREDPalette.phantomGray)
+                }
+                .buttonStyle(.plain)
+            }
 
             if let interlock = motion.calibrationInterlockAlert {
                 HStack(alignment: .firstTextBaseline) {
