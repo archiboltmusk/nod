@@ -6,6 +6,10 @@ public struct PostureTabContentView: View {
     @ObservedObject private var companion = FloatingMiniDeskCompanionManager.shared
     @ObservedObject private var fitSentinel = AirPodsInsertionFitSentinel.shared
     @ObservedObject private var fatigueProfiler = HourlyFatigueProfiler.shared
+    @ObservedObject private var headShortcuts = HeadShortcutsActionRunner.shared
+    @ObservedObject private var walkAwayLock = WalkAwayLockManager.shared
+    @ObservedObject private var hearingMonitor = HearingSafetyMonitor.shared
+    @ObservedObject private var breakTimer = ErgonomicBreakTimer.shared
     private var dailyStore = PostureDailyStore.shared
     private var physicsTrainer = DualSensorPhysicsTrainer.shared
     @State private var showsResetConfirmation = false
@@ -96,6 +100,52 @@ public struct PostureTabContentView: View {
                     .padding(22)
                     .frame(maxWidth: .infinity)
                     .credCard(cornerRadius: 24, elevation: 8)
+                }
+
+                // ROW 4 — AirPods Superpowers Strip (shows Nod is an AirPods Desk OS, not just a tilt gauge)
+                HStack(spacing: 14) {
+                    powerToggleTile(
+                        icon: "dot.radiowaves.left.and.right",
+                        title: "Head gestures",
+                        subtitle: headShortcuts.isEnabled ? "Nod & shake active" : "Hands-free Mac control",
+                        isOn: $headShortcuts.isEnabled,
+                        accent: CREDPalette.electricCyan
+                    )
+                    powerToggleTile(
+                        icon: "lock.shield",
+                        title: "Walk-away lock",
+                        subtitle: walkAwayLock.isEnabled ? "Auto-locks after \(Int(walkAwayLock.gracePeriodSeconds))s" : "Lock Mac when you leave",
+                        isOn: $walkAwayLock.isEnabled,
+                        accent: CREDPalette.champagneGold
+                    )
+                    powerToggleTile(
+                        icon: "eye",
+                        title: "20-20-20 breaks",
+                        subtitle: breakTimer.isEnabled ? "Ambient toast active" : "Gentle eye reset reminders",
+                        isOn: $breakTimer.isEnabled,
+                        accent: CREDPalette.emeraldPlasma
+                    )
+                    // Live Hearing Safety Telemetry Tile (WHO daily dose)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Image(systemName: "ear.and.waveform")
+                                .symbolRenderingMode(.hierarchical)
+                                .foregroundColor(hearingMonitor.isVolumeDangerous ? CREDPalette.moltenRuby : CREDPalette.emeraldPlasma)
+                            Spacer()
+                            Text("\(hearingMonitor.estimatedDecibels) dB")
+                                .font(.system(size: 12, weight: .semibold, design: .rounded).monospacedDigit())
+                                .foregroundColor(hearingMonitor.isVolumeDangerous ? CREDPalette.moltenRuby : CREDPalette.platinumWhite)
+                        }
+                        Text("Hearing safety")
+                            .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                            .foregroundColor(CREDPalette.platinumWhite)
+                        Text(String(format: "%.0f%% WHO daily dose", hearingMonitor.dailyDosePercentage))
+                            .font(.system(size: 10.5, design: .rounded))
+                            .foregroundColor(CREDPalette.phantomGray)
+                    }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .credCard(cornerRadius: 20, elevation: 6)
                 }
 
                 HStack(spacing: 18) {
@@ -270,6 +320,39 @@ public struct PostureTabContentView: View {
             return ("Reset", "A gentle 30-second chin tuck will recharge your neck.", CREDPalette.champagneGold)
         }
         return ("Break", "Stand up for a 2-minute mobility reset to recharge.", CREDPalette.moltenRuby)
+    }
+
+    private func powerToggleTile(
+        icon: String,
+        title: String,
+        subtitle: String,
+        isOn: Binding<Bool>,
+        accent: Color
+    ) -> some View {
+        Button(action: { isOn.wrappedValue.toggle() }) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: icon)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundColor(isOn.wrappedValue ? accent : CREDPalette.phantomGray)
+                    Spacer()
+                    Circle()
+                        .fill(isOn.wrappedValue ? accent : Color.white.opacity(0.14))
+                        .frame(width: 8, height: 8)
+                }
+                Text(title)
+                    .font(.system(size: 12.5, weight: .semibold, design: .rounded))
+                    .foregroundColor(CREDPalette.platinumWhite)
+                Text(subtitle)
+                    .font(.system(size: 10.5, design: .rounded))
+                    .foregroundColor(CREDPalette.phantomGray)
+                    .lineLimit(1)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .credCard(cornerRadius: 20, elevation: 6, glowColor: isOn.wrappedValue ? accent : .clear)
+        }
+        .buttonStyle(.plain)
     }
 
     private var vulnerableHourLabel: String? {
