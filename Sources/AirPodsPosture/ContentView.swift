@@ -72,24 +72,31 @@ public struct ContentView: View {
                 ))
             } else {
                 NavigationSplitView {
-                    VStack(spacing: 0) {
-                        List(selection: $selectedTab) {
-                            Section("AIRPODS POSTURE") {
-                                sidebarRow(.posture)
-                                sidebarRow(.rhythm)
-                                sidebarRow(.settings)
-                            }
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("AirPods Posture")
+                            .font(.system(size: 12, weight: .semibold, design: .rounded))
+                            .foregroundColor(CREDPalette.phantomGray)
+                            .padding(.horizontal, 14)
+                            .padding(.top, 14)
+                            .padding(.bottom, 6)
+
+                        ForEach(TabItem.allCases) { tab in
+                            sidebarRow(tab)
                         }
-                        .listStyle(.sidebar)
-                        
+
+                        Spacer()
+
                         Divider()
-                            .opacity(0.4)
-                        
+                            .opacity(0.2)
+                            .padding(.horizontal, 12)
+
                         // Sidebar Footer: Live Hardware Connection Indicator
                         SidebarConnectionFooterView()
                     }
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 6)
                     .navigationTitle("AirPods Posture")
-                    .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 280)
+                    .navigationSplitViewColumnWidth(min: 224, ideal: 240, max: 270)
                 } detail: {
                     Group {
                         switch selectedTab {
@@ -183,14 +190,40 @@ public struct ContentView: View {
     
     @ViewBuilder
     private func sidebarRow(_ tab: TabItem) -> some View {
-        NavigationLink(value: tab) {
-            Label {
-                Text(tab.rawValue)
-                    .font(.system(size: 13, weight: .semibold))
-            } icon: {
-                Image(systemName: tab.icon)
-                    .foregroundColor(tab.iconColor)
+        let isSelected = selectedTab == tab
+        Button(action: {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) {
+                selectedTab = tab
             }
+        }) {
+            HStack(spacing: 10) {
+                Image(systemName: tab.icon)
+                    .font(.system(size: 14, weight: isSelected ? .semibold : .regular))
+                    .foregroundColor(isSelected ? tab.iconColor : CREDPalette.phantomGray)
+                    .frame(width: 20)
+                Text(tab.rawValue)
+                    .font(.system(size: 13, weight: isSelected ? .semibold : .medium, design: .rounded))
+                    .foregroundColor(isSelected ? CREDPalette.platinumWhite : CREDPalette.platinumWhite.opacity(0.72))
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .background(
+                Group {
+                    if isSelected {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color.white.opacity(0.10))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(CREDPalette.specularRimStroke, lineWidth: 0.6)
+                            )
+                    } else {
+                        Color.clear
+                    }
+                }
+            )
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 }

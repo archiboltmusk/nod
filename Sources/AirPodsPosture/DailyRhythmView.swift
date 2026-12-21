@@ -13,25 +13,22 @@ public struct DailyRhythmView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("TODAY'S UPRIGHT FOCUS")
-                                .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            Text("Today's upright focus")
+                                .font(.system(size: 12, weight: .medium, design: .rounded))
                                 .foregroundColor(CREDPalette.phantomGray)
                             Text("\(dailyStore.todayUprightMinutes) / \(dailyStore.dailyGoalMinutes) min")
-                                .font(.system(size: 26, weight: .semibold, design: .rounded).monospacedDigit())
+                                .font(.system(size: 28, weight: .semibold, design: .rounded).monospacedDigit())
                                 .foregroundColor(CREDPalette.platinumWhite)
                         }
                         Spacer()
-                        Stepper(
-                            "Goal: \(dailyStore.dailyGoalMinutes)m",
-                            value: Binding(
-                                get: { dailyStore.dailyGoalMinutes },
-                                set: { dailyStore.dailyGoalMinutes = $0 }
-                            ),
+                        LiquidPillStepper(
+                            value: dailyStore.dailyGoalMinutes,
+                            unit: "min",
                             in: 15...480,
                             step: 15
-                        )
-                        .font(.callout.monospacedDigit())
-                        .foregroundStyle(CREDPalette.phantomGray)
+                        ) { newVal in
+                            dailyStore.dailyGoalMinutes = newVal
+                        }
                     }
                     
                     GeometryReader { geo in

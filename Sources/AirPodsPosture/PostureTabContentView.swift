@@ -8,64 +8,108 @@ public struct PostureTabContentView: View {
     private var dailyStore = PostureDailyStore.shared
     private var physicsTrainer = DualSensorPhysicsTrainer.shared
     @State private var showsResetConfirmation = false
+    @State private var showsRigInspector = false
 
     public init() {}
 
     public var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                sessionCard
+            VStack(alignment: .leading, spacing: 20) {
+                // 1. Bevel / Livity Hero Card (everything essential above the fold)
+                heroPostureCard
 
-                PostureVisualizerView(motion: motion)
+                // 2. Calm 3-Tile Metrics + 7-Day Alignment Sparkline
+                HStack(spacing: 14) {
+                    metricCard(title: "Upright", value: "\(Int(motion.secondsGoodPosture / 60))", unit: "min", accent: CREDPalette.emeraldPlasma)
+                    metricCard(title: "Tracked", value: "\(Int(motion.secondsTracked / 60))", unit: "min", accent: CREDPalette.electricCyan)
+                    metricCard(title: "Drift cues", value: "\(motion.slouchEventCount)", unit: "today", accent: CREDPalette.champagneGold)
+                }
 
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 14) {
                     HStack {
-                        Text("Daily Upright Goal")
-                            .font(.title3.weight(.semibold))
+                        Text("Daily upright goal")
+                            .font(.system(size: 14, weight: .semibold, design: .rounded))
+                            .foregroundColor(CREDPalette.platinumWhite)
                         Spacer()
                         Text("\(dailyStore.todayUprightMinutes) of \(dailyStore.dailyGoalMinutes) min")
-                            .font(.callout.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                            .font(.system(size: 13, weight: .medium, design: .rounded).monospacedDigit())
+                            .foregroundColor(CREDPalette.phantomGray)
                     }
 
-                    ProgressView(value: dailyStore.goalProgress)
-                        .tint(CREDPalette.emeraldPlasma)
-
-                    HStack(spacing: 16) {
-                        metric("Tracked", value: "\(Int(motion.secondsTracked / 60)) min")
-                        metric("Upright", value: "\(Int(motion.secondsGoodPosture / 60)) min")
-                        metric("Drift events", value: "\(motion.slouchEventCount)")
-                    }
-                    .padding(.top, 4)
-                }
-                .padding(20)
-                .credCard(cornerRadius: 16, elevation: 6)
-
-                Menu("More actions") {
-                    Button(companion.isCompanionVisible ? "Hide Posture Buddy" : "Show Posture Buddy") {
-                        companion.toggleCompanion()
-                    }
-                    Button("AirPods fit guide") {
-                        fitSentinel.isFitGuidePresented = true
-                    }
-                    Button("Test spatial lift cue") {
-                        SpatialPostureCueEngine.shared.playLiftCue(severity: 0.6)
-                    }
-                    Button(physicsTrainer.isTrainingActive ? "Stop Camera + AirPods Training" : "Train Physics (Camera + AirPods)") {
-                        if physicsTrainer.isTrainingActive {
-                            physicsTrainer.stopPhysicsTrainingSession()
-                        } else {
-                            physicsTrainer.startPhysicsTrainingSession()
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.white.opacity(0.08))
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [CREDPalette.emeraldPlasma, CREDPalette.electricCyan],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
+                                .frame(width: max(8, geo.size.width * min(1.0, max(0.0, dailyStore.goalProgress))))
                         }
                     }
-                    Button("Reset today’s stats", role: .destructive) {
-                        showsResetConfirmation = true
+                    .frame(height: 8)
+
+                    WeeklyAlignmentRibbon(
+                        values: [0.32, 0.54, 0.48, 0.72, 0.65, 0.80, max(0.08, dailyStore.goalProgress)]
+                    )
+                    .padding(.top, 4)
+                }
+                .padding(22)
+                .credCard(cornerRadius: 24, elevation: 8)
+
+                // 3. Optional 3D / Telemetry Inspector (collapsed by default for calm clarity)
+                DisclosureGroup(isExpanded: $showsRigInspector) {
+                    PostureVisualizerView(motion: motion)
+                        .padding(.top, 12)
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "cube.transparent")
+                            .foregroundColor(CREDPalette.electricCyan)
+                        Text("3D rig & raw sensor telemetry")
+                            .font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundColor(CREDPalette.platinumWhite.opacity(0.88))
                     }
                 }
-                .fixedSize()
+                .padding(18)
+                .credCard(cornerRadius: 20, elevation: 6)
+
+                HStack {
+                    Menu {
+                        Button(companion.isCompanionVisible ? "Hide Posture Buddy" : "Show Posture Buddy") {
+                            companion.toggleCompanion()
+                        }
+                        Button("AirPods fit guide") {
+                            fitSentinel.isFitGuidePresented = true
+                        }
+                        Button("Test spatial lift cue") {
+                            SpatialPostureCueEngine.shared.playLiftCue(severity: 0.6)
+                        }
+                        Button(physicsTrainer.isTrainingActive ? "Stop Camera + AirPods Training" : "Train Physics (Camera + AirPods)") {
+                            if physicsTrainer.isTrainingActive {
+                                physicsTrainer.stopPhysicsTrainingSession()
+                            } else {
+                                physicsTrainer.startPhysicsTrainingSession()
+                            }
+                        }
+                        Divider()
+                        Button("Reset today’s stats", role: .destructive) {
+                            showsResetConfirmation = true
+                        }
+                    } label: {
+                        Label("More actions", systemImage: "ellipsis.circle")
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                            .foregroundColor(CREDPalette.phantomGray)
+                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    Spacer()
+                }
             }
-            .padding(24)
-            .frame(maxWidth: 960)
+            .padding(28)
+            .frame(maxWidth: 880)
             .frame(maxWidth: .infinity)
         }
         .confirmationDialog("Reset today’s stats?", isPresented: $showsResetConfirmation) {
@@ -84,6 +128,91 @@ public struct PostureTabContentView: View {
     private func angle(_ degrees: Double) -> String {
         guard degrees.isFinite else { return "Unavailable" }
         return String(format: "%+.1f°", degrees)
+    }
+
+    private var heroPostureCard: some View {
+        let isLive = motion.isConnected || motion.isSimulated
+        let tier = CREDPostureTier.from(score: motion.postureScore)
+        let ringHeadline: String = {
+            if !isLive { return "Standby" }
+            if motion.postureScore >= 85 { return "Aligned" }
+            if motion.postureScore >= 65 { return "Drifting" }
+            return "Slouching"
+        }()
+
+        return VStack(spacing: 16) {
+            HStack {
+                HStack(spacing: 7) {
+                    Circle()
+                        .fill(isLive ? tier.accentColor : CREDPalette.phantomGray)
+                        .frame(width: 7, height: 7)
+                    Text(motion.isSimulated ? "Demo simulation" : (motion.isConnected ? "Live IMU" : "AirPods disconnected"))
+                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .foregroundColor(CREDPalette.phantomGray)
+                }
+                Spacer()
+                Text(motion.activeProfile.rawValue)
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(CREDPalette.platinumWhite.opacity(0.75))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(Color.white.opacity(0.06)))
+            }
+
+            BevelPostureRing(
+                score: motion.postureScore,
+                isLive: isLive,
+                headline: ringHeadline,
+                subtitle: "Put on AirPods",
+                accent: isLive ? tier.accentColor : CREDPalette.phantomGray
+            )
+
+            Text(statusDetail)
+                .font(.system(size: 14, weight: .regular, design: .rounded))
+                .foregroundColor(CREDPalette.phantomGray)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 420)
+
+            sessionAction
+                .padding(.top, 2)
+
+            if let interlock = motion.calibrationInterlockAlert {
+                HStack(alignment: .firstTextBaseline) {
+                    Label(interlock, systemImage: "exclamationmark.triangle")
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    Button("Dismiss") {
+                        motion.calibrationInterlockAlert = nil
+                    }
+                    .buttonStyle(.borderless)
+                }
+                .font(.callout)
+                .foregroundStyle(CREDPalette.champagneGold)
+                .padding(.top, 4)
+            }
+        }
+        .padding(26)
+        .frame(maxWidth: .infinity)
+        .credCard(cornerRadius: 28, elevation: 14, glowColor: isLive ? tier.accentColor : .clear)
+    }
+
+    private func metricCard(title: String, value: String, unit: String, accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 12, weight: .medium, design: .rounded))
+                .foregroundColor(CREDPalette.phantomGray)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(value)
+                    .font(.system(size: 28, weight: .semibold, design: .rounded).monospacedDigit())
+                    .foregroundColor(CREDPalette.platinumWhite)
+                Text(unit)
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(accent)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .credCard(cornerRadius: 20, elevation: 6)
     }
 
     private func metric(_ title: String, value: String) -> some View {

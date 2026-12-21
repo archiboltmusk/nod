@@ -40,31 +40,23 @@ public struct SettingsView: View {
                     
                     Divider().opacity(0.18)
                     
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text("Forward Tilt Threshold")
-                            Spacer()
-                            Text("\(Int(motion.pitchThreshold))°")
-                                .monospacedDigit()
-                                .foregroundColor(CREDPalette.electricCyan)
-                        }
-                        Slider(value: $motion.pitchThreshold, in: 8...35, step: 1) { _ in
-                            motion.savePreferences()
-                        }
-                    }
+                    LiquidCapsuleSlider(
+                        title: "Forward tilt threshold",
+                        value: $motion.pitchThreshold,
+                        in: 8...35,
+                        step: 1,
+                        unit: "°",
+                        onCommit: { motion.savePreferences() }
+                    )
                     
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            Text("Dwell Time Before Cue")
-                            Spacer()
-                            Text("\(Int(motion.gracePeriodSeconds))s")
-                                .monospacedDigit()
-                                .foregroundColor(CREDPalette.electricCyan)
-                        }
-                        Slider(value: $motion.gracePeriodSeconds, in: 5...45, step: 1) { _ in
-                            motion.savePreferences()
-                        }
-                    }
+                    LiquidCapsuleSlider(
+                        title: "Dwell time before cue",
+                        value: $motion.gracePeriodSeconds,
+                        in: 5...45,
+                        step: 1,
+                        unit: "s",
+                        onCommit: { motion.savePreferences() }
+                    )
                     
                     Divider().opacity(0.18)
                     
@@ -134,15 +126,19 @@ public struct SettingsView: View {
                         .font(.system(size: 14, weight: .semibold, design: .rounded))
                         .foregroundColor(CREDPalette.platinumWhite)
                     
-                    Stepper(
-                        "Daily Upright Goal: \(dailyStore.dailyGoalMinutes) minutes",
-                        value: Binding(
-                            get: { dailyStore.dailyGoalMinutes },
-                            set: { dailyStore.dailyGoalMinutes = $0 }
-                        ),
-                        in: 15...480,
-                        step: 15
-                    )
+                    HStack {
+                        Text("Daily upright goal")
+                            .font(.system(size: 13, weight: .medium, design: .rounded))
+                        Spacer()
+                        LiquidPillStepper(
+                            value: dailyStore.dailyGoalMinutes,
+                            unit: "min",
+                            in: 15...480,
+                            step: 15
+                        ) { newVal in
+                            dailyStore.dailyGoalMinutes = newVal
+                        }
+                    }
                     
                     Toggle("20-20-20 Eye & Posture Break Reminder", isOn: $breakTimer.isEnabled)
                 }
