@@ -81,7 +81,7 @@ public final class OpticalContinuitySentinel: NSObject, ObservableObject, AVCapt
     
     // MARK: - Camera Permissions & Setup
     
-    public func checkAuthorization(completion: ((Bool) -> Void)? = nil) {
+    public func checkAuthorization(completion: (@MainActor @Sendable (Bool) -> Void)? = nil) {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             self.isCameraAuthorized = true
