@@ -112,22 +112,6 @@ public struct ContentView: View {
                     .toolbar {
                         ToolbarItemGroup(placement: .primaryAction) {
                             Button(action: {
-                                isShowingOnboardingSheet = true
-                            }) {
-                                Image(systemName: "sparkles")
-                                    .foregroundColor(CREDPalette.emeraldPlasma)
-                            }
-                            .help("Apple Design Award Onboarding Tour")
-                            
-                            Button(action: {
-                                companion.toggleCompanion()
-                            }) {
-                                Image(systemName: "person.crop.artzone")
-                                    .foregroundColor(companion.isCompanionVisible ? CREDPalette.emeraldPlasma : .secondary)
-                            }
-                            .help("Float Posture Buddy on Desktop")
-                            
-                            Button(action: {
                                 _ = motion.calibrateCurrentPosture(force: true)
                             }) {
                                 Image(systemName: "scope")

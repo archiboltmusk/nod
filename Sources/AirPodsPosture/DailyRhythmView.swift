@@ -21,14 +21,9 @@ public struct DailyRhythmView: View {
                                 .foregroundColor(CREDPalette.platinumWhite)
                         }
                         Spacer()
-                        LiquidPillStepper(
-                            value: dailyStore.dailyGoalMinutes,
-                            unit: "min",
-                            in: 15...480,
-                            step: 15
-                        ) { newVal in
-                            dailyStore.dailyGoalMinutes = newVal
-                        }
+                        Text("\(Int((dailyStore.goalProgress * 100).rounded()))%")
+                            .font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
+                            .foregroundColor(CREDPalette.emeraldPlasma)
                     }
                     
                     GeometryReader { geo in

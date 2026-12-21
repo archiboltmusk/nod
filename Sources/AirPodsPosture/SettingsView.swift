@@ -162,11 +162,6 @@ public struct SettingsView: View {
                     
                     Toggle("Launch at Login", isOn: $motion.launchAtLogin)
                     
-                    Button("Replay Onboarding Tour") {
-                        UserDefaults.standard.set(false, forKey: "hasCompletedADAOnboarding")
-                    }
-                    .buttonStyle(.bordered)
-                    
                     Toggle("Demo Simulation Mode", isOn: Binding(
                         get: { motion.isSimulated },
                         set: { _ in motion.toggleSimulation() }

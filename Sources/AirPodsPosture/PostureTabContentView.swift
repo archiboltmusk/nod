@@ -8,7 +8,6 @@ public struct PostureTabContentView: View {
     private var dailyStore = PostureDailyStore.shared
     private var physicsTrainer = DualSensorPhysicsTrainer.shared
     @State private var showsResetConfirmation = false
-    @State private var showsRigInspector = false
 
     public init() {}
 
@@ -60,53 +59,24 @@ public struct PostureTabContentView: View {
                 .padding(22)
                 .credCard(cornerRadius: 24, elevation: 8)
 
-                // 3. Optional 3D / Telemetry Inspector (collapsed by default for calm clarity)
-                DisclosureGroup(isExpanded: $showsRigInspector) {
-                    PostureVisualizerView(motion: motion)
-                        .padding(.top, 12)
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "cube.transparent")
-                            .foregroundColor(CREDPalette.electricCyan)
-                        Text("3D rig & raw sensor telemetry")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundColor(CREDPalette.platinumWhite.opacity(0.88))
+                HStack(spacing: 18) {
+                    Button("AirPods fit guide") {
+                        fitSentinel.isFitGuidePresented = true
                     }
-                }
-                .padding(18)
-                .credCard(cornerRadius: 20, elevation: 6)
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(CREDPalette.phantomGray)
 
-                HStack {
-                    Menu {
-                        Button(companion.isCompanionVisible ? "Hide Posture Buddy" : "Show Posture Buddy") {
-                            companion.toggleCompanion()
-                        }
-                        Button("AirPods fit guide") {
-                            fitSentinel.isFitGuidePresented = true
-                        }
-                        Button("Test spatial lift cue") {
-                            SpatialPostureCueEngine.shared.playLiftCue(severity: 0.6)
-                        }
-                        Button(physicsTrainer.isTrainingActive ? "Stop Camera + AirPods Training" : "Train Physics (Camera + AirPods)") {
-                            if physicsTrainer.isTrainingActive {
-                                physicsTrainer.stopPhysicsTrainingSession()
-                            } else {
-                                physicsTrainer.startPhysicsTrainingSession()
-                            }
-                        }
-                        Divider()
-                        Button("Reset today’s stats", role: .destructive) {
-                            showsResetConfirmation = true
-                        }
-                    } label: {
-                        Label("More actions", systemImage: "ellipsis.circle")
-                            .font(.system(size: 13, weight: .medium, design: .rounded))
-                            .foregroundColor(CREDPalette.phantomGray)
+                    Button("Reset today’s stats") {
+                        showsResetConfirmation = true
                     }
-                    .menuStyle(.borderlessButton)
-                    .fixedSize()
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(CREDPalette.phantomGray.opacity(0.85))
+
                     Spacer()
                 }
+                .padding(.horizontal, 4)
             }
             .padding(28)
             .frame(maxWidth: 880)
