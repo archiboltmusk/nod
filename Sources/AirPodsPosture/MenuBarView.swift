@@ -192,7 +192,7 @@ public struct MenuBarView: View {
                 AppDelegate.isExplicitQuitFromMenuBar = true
                 NSApplication.shared.terminate(nil)
             }) {
-                Label("Quit AirPods Posture", systemImage: "power")
+                Label("Quit Poise", systemImage: "power")
             }
         }
         .padding(14)

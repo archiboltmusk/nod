@@ -103,7 +103,9 @@ cat << EOF > "$CONTENTS_DIR/Info.plist"
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>AirPods Posture</string>
+    <string>Poise</string>
+    <key>CFBundleDisplayName</key>
+    <string>Poise</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -117,13 +119,13 @@ cat << EOF > "$CONTENTS_DIR/Info.plist"
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSMotionUsageDescription</key>
-    <string>AirPods Posture uses headphone motion tracking to actively monitor neck angle and posture.</string>
+    <string>Poise uses AirPods motion sensors strictly on-device to notice gentle forward head drift. Motion data never leaves your Mac.</string>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>AirPods Posture uses Bluetooth to detect connected AirPods Max and AirPods Pro.</string>
+    <string>Poise uses Bluetooth to detect connected AirPods (3rd gen+, Pro, Max) and Beats Fit Pro.</string>
     <key>NSBluetoothPeripheralUsageDescription</key>
-    <string>AirPods Posture connects to AirPods motion sensors to track head orientation.</string>
+    <string>Poise connects to AirPods motion sensors to track head orientation on-device.</string>
     <key>NSCameraUsageDescription</key>
-    <string>AirPods Posture uses FaceTime HD / Continuity Camera on-device Apple Neural Engine facial pose estimation to maintain unbroken posture tracking when your AirPods are charging in their case.</string>
+    <string>Poise optionally uses Continuity Camera on-device to track head angle when your AirPods are charging.</string>
 </dict>
 </plist>
 EOF
@@ -161,7 +163,7 @@ fi
 
 chmod -R u+rwX,go+rX "$TMP_DMG"
 rm -f "$DIR/$DMG_NAME"
-hdiutil create -volname "AirPods Posture" -srcfolder "$TMP_DMG" -ov -format UDZO "$DIR/$DMG_NAME" > /dev/null
+hdiutil create -volname "Poise" -srcfolder "$TMP_DMG" -ov -format UDZO "$DIR/$DMG_NAME" > /dev/null
 rm -rf "$TMP_DMG"
 
 # Optional Apple Notarization when NOTARY_PROFILE + APPLE_SIGN_IDENTITY are configured
