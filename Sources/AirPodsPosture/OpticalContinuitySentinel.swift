@@ -168,12 +168,18 @@ public final class OpticalContinuitySentinel: NSObject, ObservableObject, AVCapt
         Timer.scheduledTimer(withTimeInterval: 1.5, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
                 guard let self = self else { return }
+                
+                // Never auto-stop while the user explicitly started the camera or Physics Training is active
+                if self.isManualSentinelActive || DualSensorPhysicsTrainer.shared.isTrainingActive {
+                    return
+                }
+                
                 let motion = MotionManager.shared
                 let airPodsActive = motion.isConnected && !motion.isSimulated && motion.activeDataSource.contains("AirPods")
                 
                 if airPodsActive {
-                    // AirPods are active in-ear; sleep camera unless manual check or Physics Training is active
-                    if self.isRunning && !self.isManualSentinelActive && !DualSensorPhysicsTrainer.shared.isTrainingActive {
+                    // AirPods are active in-ear; sleep camera to save power
+                    if self.isRunning {
                         self.stopSentinel()
                     }
                 } else {

@@ -53,8 +53,10 @@ public final class AirPodsInCaseLifecycleManager: ObservableObject {
         isInCase = true
         
         // 1. Immediately shut down optical webcam sentinel to protect privacy & battery
-        if OpticalContinuitySentinel.shared.isRunning {
-            OpticalContinuitySentinel.shared.stopSentinel()
+        //    (unless the user explicitly started a manual check or physics training)
+        let sentinel = OpticalContinuitySentinel.shared
+        if sentinel.isRunning && !sentinel.isManualSentinelActive && !DualSensorPhysicsTrainer.shared.isTrainingActive {
+            sentinel.stopSentinel()
         }
         
         // 2. Act based on configured user preference
