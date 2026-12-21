@@ -81,11 +81,12 @@ public final class OpticalContinuitySentinel: NSObject, ObservableObject, AVCapt
     
     // MARK: - Camera Permissions & Setup
     
-    public func checkAuthorization() {
+    public func checkAuthorization(completion: ((Bool) -> Void)? = nil) {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             self.isCameraAuthorized = true
             setupCaptureSession()
+            completion?(true)
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
                 Task { @MainActor in
@@ -93,12 +94,15 @@ public final class OpticalContinuitySentinel: NSObject, ObservableObject, AVCapt
                     if granted {
                         self?.setupCaptureSession()
                     }
+                    completion?(granted)
                 }
             }
         case .denied, .restricted:
             self.isCameraAuthorized = false
+            completion?(false)
         @unknown default:
             self.isCameraAuthorized = false
+            completion?(false)
         }
     }
     
@@ -168,8 +172,8 @@ public final class OpticalContinuitySentinel: NSObject, ObservableObject, AVCapt
                 let airPodsActive = motion.isConnected && !motion.isSimulated && motion.activeDataSource.contains("AirPods")
                 
                 if airPodsActive {
-                    // AirPods are active in-ear; sleep camera to save energy
-                    if self.isRunning && !self.isManualSentinelActive {
+                    // AirPods are active in-ear; sleep camera unless manual check or Physics Training is active
+                    if self.isRunning && !self.isManualSentinelActive && !DualSensorPhysicsTrainer.shared.isTrainingActive {
                         self.stopSentinel()
                     }
                 } else {

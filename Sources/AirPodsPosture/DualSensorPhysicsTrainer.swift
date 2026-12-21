@@ -92,9 +92,14 @@ public final class DualSensorPhysicsTrainer {
         statusSummary = "Training: Sit upright & look naturally at screen..."
         
         let sentinel = OpticalContinuitySentinel.shared
-        sentinel.checkAuthorization()
-        if sentinel.isCameraAuthorized && !sentinel.isRunning {
-            sentinel.startSentinel()
+        sentinel.checkAuthorization { [weak self] granted in
+            guard let self, self.isTrainingActive else { return }
+            if granted {
+                sentinel.startSentinel(manual: true)
+            } else {
+                self.isTrainingActive = false
+                self.statusSummary = "Camera permission denied — enable Nod in System Settings → Privacy → Camera."
+            }
         }
     }
     
