@@ -371,6 +371,72 @@ public struct NodActivityTriad: View {
     }
 }
 
+/// Livity-inspired "Body Battery" card tailored calmly to neck posture freshness.
+public struct NeckFreshnessCard: View {
+    public let freshnessPercent: Int
+    public let verdict: String        // "Aligned" | "Reset" | "Break"
+    public let hint: String
+    public let accent: Color
+
+    public init(freshnessPercent: Int, verdict: String, hint: String, accent: Color) {
+        self.freshnessPercent = max(0, min(100, freshnessPercent))
+        self.verdict = verdict
+        self.hint = hint
+        self.accent = accent
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center) {
+                HStack(spacing: 8) {
+                    Image(systemName: freshnessPercent >= 70 ? "battery.100percent" : (freshnessPercent >= 40 ? "battery.50percent" : "battery.25percent"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(accent)
+                    Text("Neck freshness")
+                        .font(.system(size: 13.5, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite)
+                }
+                Spacer()
+                HStack(spacing: 8) {
+                    Text("\(freshnessPercent)%")
+                        .font(.system(size: 15, weight: .semibold, design: .rounded).monospacedDigit())
+                        .foregroundColor(CREDPalette.platinumWhite)
+                        .contentTransition(.numericText())
+                    Text(verdict)
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundColor(accent)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 4)
+                        .background(accent.opacity(0.15), in: Capsule())
+                }
+            }
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.08))
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [accent.opacity(0.85), accent],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(width: max(8, geo.size.width * (Double(freshnessPercent) / 100.0)))
+                        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: freshnessPercent)
+                }
+            }
+            .frame(height: 8)
+
+            Text(hint)
+                .font(.system(size: 12, design: .rounded))
+                .foregroundColor(CREDPalette.phantomGray)
+        }
+        .padding(18)
+        .credCard(cornerRadius: 20, elevation: 6)
+    }
+}
+
 /// Calm 7-day alignment sparkline bar ribbon (pure SwiftUI capsules, zero GPU overhead).
 public struct WeeklyAlignmentRibbon: View {
     public let values: [Double] // 0...1 per day (7 items)

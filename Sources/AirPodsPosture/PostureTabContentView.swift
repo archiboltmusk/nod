@@ -18,7 +18,17 @@ public struct PostureTabContentView: View {
                 // 1. Bevel / Livity Hero Card (everything essential above the fold)
                 heroPostureCard
 
-                // 2. Calm 3-Tile Metrics + 7-Day Alignment Sparkline
+                // 2. Livity-Inspired Neck Freshness Gauge + 1-Word Verdict
+                let freshness = neckFreshnessPercent
+                let verdictInfo = neckVerdict(for: freshness)
+                NeckFreshnessCard(
+                    freshnessPercent: freshness,
+                    verdict: verdictInfo.word,
+                    hint: verdictInfo.hint,
+                    accent: verdictInfo.color
+                )
+
+                // 3. Calm 3-Tile Metrics + 7-Day Alignment Sparkline
                 HStack(spacing: 14) {
                     metricCard(title: "Upright", value: "\(Int(motion.secondsGoodPosture / 60))", unit: "min", accent: CREDPalette.emeraldPlasma)
                     metricCard(title: "Tracked", value: "\(Int(motion.secondsTracked / 60))", unit: "min", accent: CREDPalette.electricCyan)
@@ -187,6 +197,27 @@ public struct PostureTabContentView: View {
         .padding(26)
         .frame(maxWidth: .infinity)
         .credCard(cornerRadius: 28, elevation: 14, glowColor: isLive ? tier.accentColor : .clear)
+    }
+
+    private var neckFreshnessPercent: Int {
+        let isLive = motion.isConnected || motion.isSimulated
+        guard isLive else { return 100 }
+        let drain = min(70, Int((motion.secondsSlouching / 60.0) * 6.0) + motion.slouchEventCount * 4)
+        let boost = min(20, Int((motion.secondsGoodPosture / 60.0) * 0.5))
+        return max(15, min(100, 100 - drain + boost - (100 - motion.postureScore) / 3))
+    }
+
+    private func neckVerdict(for freshness: Int) -> (word: String, hint: String, color: Color) {
+        if !(motion.isConnected || motion.isSimulated) {
+            return ("Ready", "Put on AirPods to start tracking your neck freshness.", CREDPalette.emeraldPlasma)
+        }
+        if freshness >= 70 {
+            return ("Aligned", "Easy rhythm — keep your shoulders soft.", CREDPalette.emeraldPlasma)
+        }
+        if freshness >= 45 {
+            return ("Reset", "A gentle 30-second chin tuck will recharge your neck.", CREDPalette.champagneGold)
+        }
+        return ("Break", "Stand up for a 2-minute mobility reset to recharge.", CREDPalette.moltenRuby)
     }
 
     private var vulnerableHourLabel: String? {
