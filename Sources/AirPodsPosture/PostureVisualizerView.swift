@@ -104,35 +104,37 @@ public struct PostureVisualizerView: View {
                         .cornerRadius(6)
                     }
                     
-                    // CRED Member Status Pill
+                    // Honest Apple-style status pill (muted glass when disconnected)
+                    let isLive = motion.isConnected || motion.isSimulated
                     HStack(spacing: 8) {
                         ZStack {
                             Circle()
-                                .fill(statusColor.opacity(0.25))
+                                .fill((isLive ? statusColor : CREDPalette.phantomGray).opacity(0.24))
                                 .frame(width: 14, height: 14)
                             Circle()
-                                .fill(statusColor)
-                                .frame(width: 7, height: 7)
+                                .fill(isLive ? statusColor : CREDPalette.phantomGray)
+                                .frame(width: 6.5, height: 6.5)
                         }
                         
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(currentTier.rawValue)
-                                .font(.system(size: 10, weight: .black, design: .monospaced))
-                                .foregroundColor(statusColor)
-                            Text("\(motion.postureScore)% OPTIMAL")
-                                .font(.system(size: 9, weight: .bold, design: .monospaced))
-                                .foregroundColor(CREDPalette.platinumWhite)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(isLive ? currentTier.rawValue : "STANDBY")
+                                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                .foregroundColor(isLive ? statusColor : CREDPalette.platinumWhite.opacity(0.85))
+                            Text(isLive ? "\(motion.postureScore)% ALIGNED" : "CONNECT AIRPODS")
+                                .font(.system(size: 9, weight: .medium, design: .monospaced))
+                                .foregroundColor(CREDPalette.phantomGray)
                         }
                     }
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .background(CREDPalette.insetTrough)
-                    .cornerRadius(12)
+                    .background(.ultraThinMaterial, in: Capsule())
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(currentTier.rimGradient, lineWidth: 1.2)
+                        Capsule()
+                            .stroke(
+                                isLive ? currentTier.rimGradient : CREDPalette.specularRimStroke,
+                                lineWidth: 0.75
+                            )
                     )
-                    .shadow(color: statusColor.opacity(0.25), radius: 6)
                 }
             }
             
@@ -168,27 +170,28 @@ public struct PostureVisualizerView: View {
                 )
             }
             
-            // MARK: - THE BIOMETRIC OBSIDIAN BLACK CARD (Hero 3D Stage)
+            // MARK: - Liquid Glass Hero Stage (low-power native material, no continuous GPU sheen loop)
             ZStack {
-                // Card Background & Specular Layer
-                RoundedRectangle(cornerRadius: 22)
-                    .fill(
-                        LinearGradient(
-                            colors: [CREDPalette.cardElevated, CREDPalette.cardSurface],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
+                RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 26, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.08), Color.white.opacity(0.015)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 22)
-                            .stroke(currentTier.rimGradient, lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: 26, style: .continuous)
+                            .stroke(
+                                (motion.isConnected || motion.isSimulated) ? currentTier.rimGradient : CREDPalette.specularRimStroke,
+                                lineWidth: 0.9
+                            )
                     )
-                    .shadow(color: Color.black.opacity(0.9), radius: 18, x: 0, y: 10)
-                    .shadow(color: statusColor.opacity(0.18), radius: 24, x: 0, y: 4)
-                
-                // Dynamic Metallic Sheen Sweep
-                CREDSheenSweepView()
-                    .cornerRadius(22)
+                    .shadow(color: Color.black.opacity(0.35), radius: 18, x: 0, y: 10)
                 
                 // Card Foreground Content
                 VStack(spacing: 0) {
@@ -252,15 +255,15 @@ public struct PostureVisualizerView: View {
                     
                     Spacer()
                     
-                    // Card Bottom Laser Engraving & Re-Calibrate Tactile Actuator
+                    // Card Bottom Truthful Connection Status & Re-Calibrate Actuator
                     HStack(alignment: .center) {
                         HStack(spacing: 8) {
                             Circle()
-                                .fill(motion.isConnected ? CREDPalette.emeraldPlasma : CREDPalette.moltenRuby)
-                                .frame(width: 6, height: 6)
-                            Text("APPLE AIRPODS MAX/PRO · SYNCED")
-                                .font(.system(size: 9, weight: .bold, design: .monospaced))
-                                .foregroundColor(CREDPalette.platinumWhite.opacity(0.55))
+                                .fill(motion.isSimulated ? CREDPalette.electricCyan : (motion.isConnected ? CREDPalette.emeraldPlasma : CREDPalette.phantomGray))
+                                .frame(width: 6.5, height: 6.5)
+                            Text(motion.isSimulated ? "DEMO SIMULATION · ACTIVE" : (motion.isConnected ? "AIRPODS CONNECTED · LIVE IMU" : "AIRPODS DISCONNECTED · STANDBY"))
+                                .font(.system(size: 9.5, weight: .semibold, design: .monospaced))
+                                .foregroundColor(CREDPalette.platinumWhite.opacity(0.62))
                         }
                         
                         Spacer()

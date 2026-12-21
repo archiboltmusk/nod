@@ -42,8 +42,23 @@ public struct ContentView: View {
     
     public var body: some View {
         ZStack {
-            CREDPalette.canvasBg
-                .ignoresSafeArea()
+            // Static, zero-idle-GPU atmospheric backdrop for Liquid Glass depth
+            ZStack {
+                CREDPalette.canvasBg
+                RadialGradient(
+                    colors: [CREDPalette.electricCyan.opacity(0.14), .clear],
+                    center: .topLeading,
+                    startRadius: 40,
+                    endRadius: 520
+                )
+                RadialGradient(
+                    colors: [CREDPalette.emeraldPlasma.opacity(0.10), .clear],
+                    center: .bottomTrailing,
+                    startRadius: 60,
+                    endRadius: 540
+                )
+            }
+            .ignoresSafeArea()
             
             if !hasCompletedADAOnboarding {
                 ADAOnboardingView {

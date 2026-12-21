@@ -11,44 +11,68 @@ public struct StretchCoachView: View {
     public var body: some View {
         VStack(spacing: 24) {
             if !coach.isActive && !coach.isCompleted {
-                // Intro screen
-                VStack(spacing: 16) {
-                    Image(systemName: "figure.mind.and.body")
-                        .font(.system(size: 54))
-                        .foregroundColor(.blue)
-                        .padding(.bottom, 8)
+                // Intro screen (Liquid Glass — no dull gray nested NSColor slab)
+                VStack(spacing: 18) {
+                    ZStack {
+                        Circle()
+                            .fill(
+                                LinearGradient(
+                                    colors: [CREDPalette.electricCyan.opacity(0.24), CREDPalette.emeraldPlasma.opacity(0.10)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 72, height: 72)
+                            .overlay(Circle().stroke(CREDPalette.specularRimStroke, lineWidth: 0.75))
+                        Image(systemName: "figure.mind.and.body")
+                            .font(.system(size: 32, weight: .semibold))
+                            .foregroundColor(CREDPalette.electricCyan)
+                    }
                     
                     Text("Interactive Cervical Mobility Routine")
-                        .font(.title2.bold())
+                        .font(.system(size: 22, weight: .semibold, design: .rounded))
+                        .foregroundColor(CREDPalette.platinumWhite)
                     
-                    Text("Combat desk slump and text-neck strain. This 2-minute routine uses your AirPods' motion sensors to measure each stretch angle and confirm proper execution.")
-                        .font(.body)
-                        .foregroundColor(.secondary)
+                    Text("A calm 2-minute AirPods-guided reset that tracks each stretch angle in real time to counteract desk slump and neck tension.")
+                        .font(.callout)
+                        .foregroundColor(CREDPalette.phantomGray)
                         .multilineTextAlignment(.center)
-                        .frame(maxWidth: 480)
+                        .frame(maxWidth: 460)
                     
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 12) {
                         ExerciseBullet(number: "1", text: "Ceiling Gaze (Counteracts forward head slouch)")
                         ExerciseBullet(number: "2", text: "Chin Tuck (Relieves suboccipital tension)")
                         ExerciseBullet(number: "3", text: "Lateral Flexions (Stretches tight trapezius muscles)")
                         ExerciseBullet(number: "4", text: "Rotational Mobility (Mobilizes cervical spine)")
                     }
-                    .padding(16)
-                    .background(Color(NSColor.controlBackgroundColor))
-                    .cornerRadius(12)
+                    .padding(18)
+                    .frame(maxWidth: 480, alignment: .leading)
+                    .credInsetTrough(cornerRadius: 16)
                     
                     Button(action: {
                         coach.startSession()
                     }) {
-                        Label("Start Guided Stretches", systemImage: "play.fill")
-                            .font(.headline)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 8)
+                        Label("Start Guided Reset", systemImage: "play.fill")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(Color.black)
+                            .padding(.horizontal, 26)
+                            .padding(.vertical, 11)
+                            .background(
+                                Capsule().fill(
+                                    LinearGradient(
+                                        colors: [Color.white, Color(red: 0.86, green: 0.90, blue: 0.96)],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                            )
+                            .shadow(color: CREDPalette.electricCyan.opacity(0.22), radius: 12, x: 0, y: 4)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(.plain)
+                    .padding(.top, 4)
                 }
-                .padding(30)
+                .padding(.vertical, 18)
+                .padding(.horizontal, 12)
             } else if coach.isCompleted {
                 // Completion screen
                 VStack(spacing: 20) {

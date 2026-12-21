@@ -1,22 +1,22 @@
 import SwiftUI
 import AppKit
 
-// MARK: - CRED Design System: Luxury Obsidian Neo-Skeuomorphism
+// MARK: - Apple Liquid Glass Design System (Low-Power Native Material Hierarchy)
 public struct CREDPalette {
-    // Canvas & Surface Hierarchy
-    public static let canvasBg            = Color(red: 0.028, green: 0.032, blue: 0.040) // #07080A
-    public static let cardSurface         = Color(red: 0.060, green: 0.065, blue: 0.080) // #0F1014
-    public static let cardElevated        = Color(red: 0.090, green: 0.098, blue: 0.120) // #17191F
-    public static let cardHighlight       = Color(red: 0.120, green: 0.130, blue: 0.160) // #1F2129
-    public static let insetTrough         = Color(red: 0.020, green: 0.022, blue: 0.028) // #050607
+    // Canvas & Surface Hierarchy (refined obsidian-slate, zero GPU blur cost on backdrop)
+    public static let canvasBg            = Color(red: 0.043, green: 0.047, blue: 0.060) // #0B0C0F
+    public static let cardSurface         = Color.white.opacity(0.055)
+    public static let cardElevated        = Color.white.opacity(0.090)
+    public static let cardHighlight       = Color.white.opacity(0.140)
+    public static let insetTrough         = Color.black.opacity(0.28)
     
-    // Specular Bevel Gradients
+    // Specular Liquid Glass Bevel Strokes (hairline precision)
     public static let specularRimStroke = LinearGradient(
         stops: [
-            .init(color: Color.white.opacity(0.24), location: 0.0),
-            .init(color: Color.white.opacity(0.08), location: 0.25),
-            .init(color: Color.white.opacity(0.02), location: 0.6),
-            .init(color: Color.white.opacity(0.06), location: 1.0)
+            .init(color: Color.white.opacity(0.32), location: 0.0),
+            .init(color: Color.white.opacity(0.10), location: 0.30),
+            .init(color: Color.white.opacity(0.03), location: 0.65),
+            .init(color: Color.white.opacity(0.14), location: 1.0)
         ],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
@@ -24,21 +24,21 @@ public struct CREDPalette {
     
     public static let troughRimStroke = LinearGradient(
         stops: [
-            .init(color: Color.black.opacity(0.7), location: 0.0),
-            .init(color: Color.white.opacity(0.08), location: 1.0)
+            .init(color: Color.white.opacity(0.12), location: 0.0),
+            .init(color: Color.white.opacity(0.04), location: 1.0)
         ],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
     
-    // Precious Metal & Luminous Accents
-    public static let emeraldPlasma       = Color(red: 0.00, green: 0.96, blue: 0.63) // #00F5A0 (Luminary)
-    public static let brushedPlatinum     = Color(red: 0.88, green: 0.90, blue: 0.94) // #E0E6F0 (Platinum)
-    public static let platinumWhite       = Color(red: 0.92, green: 0.94, blue: 0.97) // #EBF0F8
-    public static let champagneGold       = Color(red: 0.86, green: 0.73, blue: 0.32) // #DBBA52 (Titanium/Gold)
-    public static let moltenRuby          = Color(red: 1.00, green: 0.24, blue: 0.24) // #FF3D3D (Deficit)
-    public static let electricCyan        = Color(red: 0.05, green: 0.78, blue: 1.00) // #0DC7FF
-    public static let phantomGray         = Color(red: 0.45, green: 0.48, blue: 0.55) // #737A8C
+    // Refined Apple-Calm Luminous Accents (no harsh neon glare)
+    public static let emeraldPlasma       = Color(red: 0.20, green: 0.83, blue: 0.60) // Soft Emerald #34D399
+    public static let brushedPlatinum     = Color(red: 0.90, green: 0.92, blue: 0.96)
+    public static let platinumWhite       = Color(red: 0.95, green: 0.96, blue: 0.98)
+    public static let champagneGold       = Color(red: 0.96, green: 0.72, blue: 0.29) // Warm Amber #F5B84A
+    public static let moltenRuby          = Color(red: 0.98, green: 0.44, blue: 0.44) // Soft Coral #FA7070
+    public static let electricCyan        = Color(red: 0.36, green: 0.78, blue: 0.98) // Apple Sky #5CC7FA
+    public static let phantomGray         = Color(red: 0.56, green: 0.60, blue: 0.68)
 }
 
 // MARK: - CRED Member Posture Tier
@@ -112,44 +112,53 @@ public enum CREDPostureTier: String {
     }
 }
 
-// MARK: - CRED Obsidian Card Modifier
+// MARK: - Apple Liquid Glass Card Modifier (Native Hardware-Composited Material)
 public struct CREDCardModifier: ViewModifier {
-    var cornerRadius: CGFloat = 20
+    var cornerRadius: CGFloat = 22
     var elevation: CGFloat = 12
     var glowColor: Color = Color.clear
 
     public func body(content: Content) -> some View {
         content
             .background(
-                LinearGradient(
-                    colors: [CREDPalette.cardElevated, CREDPalette.cardSurface],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.08), Color.white.opacity(0.018)],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                    )
             )
-            .cornerRadius(cornerRadius)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(CREDPalette.specularRimStroke, lineWidth: 1.0)
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .stroke(CREDPalette.specularRimStroke, lineWidth: 0.75)
             )
-            .shadow(color: Color.black.opacity(0.85), radius: elevation, x: 0, y: elevation * 0.6)
-            .shadow(color: glowColor.opacity(0.2), radius: 14, x: 0, y: 0)
+            .shadow(color: Color.black.opacity(0.32), radius: min(elevation, 18), x: 0, y: min(elevation * 0.45, 10))
+            .shadow(color: glowColor.opacity(0.14), radius: 14, x: 0, y: 0)
     }
 }
 
-// MARK: - CRED Inset Sunken Trough Modifier (for Gauges & Readings)
+// MARK: - Subtle Glass Inner Well Modifier
 public struct CREDInsetTroughModifier: ViewModifier {
     var cornerRadius: CGFloat = 14
 
     public func body(content: Content) -> some View {
         content
-            .background(CREDPalette.insetTrough)
-            .cornerRadius(cornerRadius)
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius)
-                    .stroke(CREDPalette.troughRimStroke, lineWidth: 1.0)
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(Color.white.opacity(0.045))
             )
-            .shadow(color: Color.black.opacity(0.9), radius: 4, x: 0, y: 2)
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .stroke(CREDPalette.troughRimStroke, lineWidth: 0.75)
+            )
     }
 }
 
