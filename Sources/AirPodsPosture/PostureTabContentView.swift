@@ -88,7 +88,8 @@ public struct PostureTabContentView: View {
                         .frame(height: 8)
 
                         WeeklyAlignmentRibbon(
-                            values: [0.32, 0.54, 0.48, 0.72, 0.65, 0.80, max(0.08, dailyStore.goalProgress)]
+                            values: dailyStore.last7DayProgress,
+                            labels: dailyStore.last7DayLabels
                         )
                         .padding(.top, 2)
                     }
